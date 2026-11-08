@@ -44,7 +44,7 @@ function Index() {
     <div className="min-h-screen sky-bg pb-16">
       <header className="px-4 pt-10 pb-6 text-center">
         <h1 className="font-display title-glow text-5xl md:text-7xl">Portal Stats</h1>
-        <p className="mt-2 text-lg text-foreground/90">Portal Master's guide to stats & hats</p>
+        <p className="mt-2 font-display text-2xl title-glow">Portal Master's guide to stats & hats</p>
       </header>
 
       <nav className="mx-auto flex max-w-5xl flex-wrap justify-center gap-2 px-4">
