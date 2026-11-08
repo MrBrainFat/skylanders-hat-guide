@@ -24,13 +24,21 @@ const STATS: { key: Stat; icon: string; text: string }[] = [
   { key: "elemental", icon: "✨", text: "Boosts your damage in areas matching your element. Each point adds about 1% bonus damage there." },
 ];
 
+const MAX: Record<Stat, number> = { health: 25, speed: 4, armor: 15, crit: 12, elemental: 15 };
+
 function StatPills({ stats }: { stats: Partial<Record<Stat, number>> }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="space-y-2">
       {(Object.keys(stats) as Stat[]).map((s) => (
-        <span key={s} className="stat-pill">
-          +{stats[s]} {STAT_LABEL[s]}
-        </span>
+        <div key={s}>
+          <div className="flex justify-between text-sm font-bold">
+            <span>{STAT_LABEL[s]}</span>
+            <span className="text-primary">+{stats[s]}</span>
+          </div>
+          <div className="hud-bar">
+            <div className={`hud-fill ${s === "elemental" || s === "crit" ? "hud-fill-gold" : ""}`} style={{ width: `${Math.min(100, ((stats[s] ?? 0) / MAX[s]) * 100)}%` }} />
+          </div>
+        </div>
       ))}
     </div>
   );
@@ -43,8 +51,13 @@ function Index() {
   return (
     <div className="min-h-screen sky-bg pb-16">
       <header className="px-4 pt-10 pb-6 text-center">
-        <h1 className="font-display title-glow text-5xl md:text-7xl">Portal Stats</h1>
-        <p className="mt-2 font-display text-2xl title-glow">Portal Master's guide to stats & hats</p>
+        <h1 className="font-display title-glow text-6xl md:text-8xl">Skylanders</h1>
+        <p className="font-display title-fire -mt-1 text-3xl md:text-5xl">Stats & Hats</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          {["🌀", "🌿", "💀", "⛰️", "🔥", "💧", "✴️", "⚙️"].map((e) => (
+            <span key={e} className="element-stone">{e}</span>
+          ))}
+        </div>
       </header>
 
       <nav className="mx-auto flex max-w-5xl flex-wrap justify-center gap-2 px-4">
@@ -65,9 +78,9 @@ function Index() {
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {STATS.map((s) => (
                 <div key={s.key} className="stat-card">
-                  <div className="text-4xl">{s.icon}</div>
+                  <div className="element-stone shrink-0">{s.icon}</div>
                   <div>
-                    <h3 className="font-display text-2xl text-primary">{STAT_LABEL[s.key]}</h3>
+                    <h3 className="font-display text-xl text-primary">{STAT_LABEL[s.key]}</h3>
                     <p className="text-card-foreground/90">{s.text}</p>
                   </div>
                 </div>
@@ -83,7 +96,7 @@ function Index() {
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {game.hats.map((hat) => (
                 <div key={hat.name} className="hat-card">
-                  <h3 className="font-display text-xl">🎩 {hat.name}</h3>
+                  <h3 className="flex items-center gap-2 text-xl font-bold"><span className="coin text-xs">🎩</span>{hat.name}</h3>
                   <div className="mt-2"><StatPills stats={hat.stats} /></div>
                 </div>
               ))}
