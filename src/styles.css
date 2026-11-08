@@ -31,7 +31,7 @@
 
 @theme inline {
   --font-display: "Bungee", cursive;
-  --font-sans: "Fredoka", sans-serif;
+  --font-sans: "Andika", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -157,20 +157,25 @@
 }
 
 body { font-family: var(--font-sans); }
-.sky-bg { background: linear-gradient(oklch(0.2 0.08 265 / 0.15), oklch(0.18 0.08 270 / 0.55)), url('/images/skylands-sky.jpg') center/cover fixed; }
-.title-glow { background: linear-gradient(oklch(0.99 0.01 230) 35%, oklch(0.82 0.09 225) 60%, oklch(0.62 0.13 240)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 3px oklch(0.22 0.07 260); paint-order: stroke fill; filter: drop-shadow(0 6px 0 oklch(0.2 0.07 260)) drop-shadow(0 10px 18px oklch(0 0 0 / 0.45)); letter-spacing: 0.02em; transform: perspective(500px) rotateX(8deg); }
-.title-fire { background: linear-gradient(oklch(0.92 0.17 95), oklch(0.75 0.19 60) 55%, oklch(0.58 0.22 30)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 2px oklch(0.22 0.07 260); paint-order: stroke fill; filter: drop-shadow(0 4px 0 oklch(0.2 0.07 260)); }
-.panel { background: color-mix(in oklab, var(--card) 85%, transparent); backdrop-filter: blur(6px); border: 4px solid var(--border); border-radius: 1.5rem; padding: 1.75rem; box-shadow: 0 0 0 4px oklch(0.22 0.07 260), 0 20px 40px oklch(0 0 0 / 0.4); }
-.tab-btn { font-family: var(--font-display); font-size: 1.1rem; padding: .5rem 1.1rem; border-radius: 999px; background: var(--secondary); color: var(--secondary-foreground); border: 3px solid oklch(0.3 0.1 260); box-shadow: 0 4px 0 oklch(0.25 0.1 260); transition: transform .15s; }
-.tab-btn:hover { transform: translateY(-2px); }
-.tab-active { background: linear-gradient(var(--primary), oklch(0.72 0.17 65)); color: var(--primary-foreground); border-color: oklch(0.4 0.1 50); }
-.stat-card { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem; border-radius: 1rem; background: var(--muted); border: 2px solid oklch(0.55 0.15 240); }
-.hat-card { padding: 1rem; border-radius: 1rem; background: var(--muted); border: 2px solid oklch(0.55 0.15 240); transition: transform .15s, border-color .15s; }
-.hat-card:hover { transform: scale(1.03); border-color: var(--primary); }
-.stat-pill { font-size: .8rem; font-weight: 800; padding: .2rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); }
-
-.element-stone { width: 3.25rem; height: 3.25rem; display: grid; place-items: center; font-size: 1.5rem; border-radius: 999px; background: radial-gradient(circle at 35% 30%, oklch(0.9 0.05 225), oklch(0.62 0.08 235)); border: 3px solid oklch(0.22 0.07 260); box-shadow: inset 0 -4px 0 oklch(0 0 0 / 0.25), 0 4px 0 oklch(0.22 0.07 260); }
-.hud-bar { height: .9rem; border-radius: 999px; background: oklch(0.18 0.05 260); border: 2px solid oklch(0.12 0.04 260); overflow: hidden; }
-.hud-fill { height: 100%; border-radius: 999px; background: linear-gradient(oklch(0.88 0.2 140), oklch(0.62 0.2 145)); box-shadow: inset 0 2px 0 oklch(1 0 0 / 0.4); }
-.hud-fill-gold { background: linear-gradient(oklch(0.93 0.16 95), oklch(0.75 0.17 75)); }
-.coin { display:inline-grid; place-items:center; width:1.4rem; height:1.4rem; border-radius:999px; background: radial-gradient(circle at 35% 30%, oklch(0.95 0.15 95), oklch(0.72 0.17 75)); border:2px solid oklch(0.45 0.1 60); }
+.sky-bg { background: url('/images/skylands-sky.jpg') center/cover fixed; }
+.title-glow { background: linear-gradient(oklch(0.99 0.01 230) 35%, oklch(0.82 0.09 225) 60%, oklch(0.62 0.13 240)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 3px oklch(0.22 0.07 260); paint-order: stroke fill; filter: drop-shadow(0 6px 0 oklch(0.2 0.07 260)) drop-shadow(0 10px 18px oklch(0 0 0 / 0.35)); }
+.ui-text { color: oklch(0.99 0 0); font-weight: 700; text-shadow: -1px -1px 0 oklch(0.15 0 0), 1px -1px 0 oklch(0.15 0 0), -1px 1px 0 oklch(0.15 0 0), 2px 2px 0 oklch(0.15 0 0); }
+.text-gold { color: oklch(0.88 0.17 90); }
+.ui-banner { font-family: var(--font-sans); font-weight: 700; text-transform: uppercase; font-size: 2rem; text-align: center; color: oklch(0.99 0 0); text-shadow: 0 2px 3px oklch(0 0 0 / 0.6); padding: .35rem 1rem; background: linear-gradient(90deg, transparent, oklch(0.3 0.08 255 / 0.85) 20%, oklch(0.3 0.08 255 / 0.85) 80%, transparent); border-top: 2px solid oklch(0.85 0.05 230 / 0.6); border-bottom: 2px solid oklch(0.85 0.05 230 / 0.6); }
+.silver-bar { position: relative; display: flex; align-items: center; min-height: 4.75rem; text-align: left; border-radius: .5rem; overflow: hidden; cursor: pointer;
+  background: linear-gradient(180deg, oklch(0.93 0 0) 0%, oklch(0.8 0 0) 30%, oklch(0.62 0 0) 50%, oklch(0.74 0 0) 62%, oklch(0.88 0 0) 100%);
+  border: 2px solid oklch(0.97 0 0); box-shadow: inset 0 -2px 0 oklch(0.45 0 0), 0 4px 10px oklch(0 0 0 / 0.3); transition: transform .2s, box-shadow .2s; }
+.silver-bar::before { content: ""; position: absolute; inset: -60% -10%; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, oklch(1 0 0 / 0.5) 0deg 6deg, transparent 6deg 18deg); mask: radial-gradient(circle, black 10%, transparent 60%); }
+.silver-bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; pointer-events: none; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.75), transparent); }
+.silver-bar:hover, .silver-bar:focus-visible, .silver-bar.is-selected { transform: scale(1.03); z-index: 1; outline: none;
+  box-shadow: 0 0 0 4px oklch(1 0 0), 0 0 18px 8px oklch(0.98 0.08 95 / 0.85), 0 0 40px 14px oklch(1 0 0 / 0.5); }
+.silver-bar:hover::before, .silver-bar.is-selected::before { opacity: 1; animation: rays 8s linear infinite; }
+.silver-bar:hover::after { animation: shine .8s ease-out; }
+@keyframes shine { to { left: 130%; } }
+@keyframes rays { to { transform: rotate(360deg); } }
+.slot-icon { align-self: stretch; width: 4.75rem; display: grid; place-items: center; font-size: 2rem; position: relative; z-index: 1;
+  background: linear-gradient(180deg, oklch(0.7 0 0), oklch(0.45 0 0) 50%, oklch(0.6 0 0)); border-right: 3px solid oklch(0.95 0 0); filter: drop-shadow(0 2px 0 oklch(0 0 0 / 0.4)); }
+.silver-bar > div, .silver-bar > span { position: relative; z-index: 1; }
+.hint-bar { margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1.25rem; border-radius: .5rem; font-weight: 700; font-size: 1.25rem; color: oklch(0.99 0 0); text-shadow: 1px 1px 0 oklch(0.15 0 0); background: oklch(0.35 0.03 250 / 0.6); }
+.btn-glyph { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; font-size: 1rem; color: oklch(0.25 0 0); text-shadow: none; background: radial-gradient(circle at 35% 30%, oklch(0.99 0 0), oklch(0.75 0 0)); border: 2px solid oklch(0.4 0 0); }
