@@ -162,21 +162,27 @@ body { font-family: var(--font-sans); }
 .ui-text { color: oklch(0.99 0 0); font-weight: 700; text-shadow: -1px -1px 0 oklch(0.15 0 0), 1px -1px 0 oklch(0.15 0 0), -1px 1px 0 oklch(0.15 0 0), 2px 2px 0 oklch(0.15 0 0); }
 .text-gold { color: oklch(0.88 0.17 90); }
 .ui-banner { font-family: var(--font-sans); font-weight: 700; text-transform: uppercase; font-size: 2rem; text-align: center; color: oklch(0.99 0 0); text-shadow: 0 2px 3px oklch(0 0 0 / 0.6); padding: .35rem 1rem; background: linear-gradient(90deg, transparent, oklch(0.3 0.08 255 / 0.85) 20%, oklch(0.3 0.08 255 / 0.85) 80%, transparent); border-top: 2px solid oklch(0.85 0.05 230 / 0.6); border-bottom: 2px solid oklch(0.85 0.05 230 / 0.6); }
-.silver-bar { position: relative; display: flex; align-items: center; min-height: 4.75rem; text-align: left; border-radius: .5rem; overflow: hidden; cursor: pointer;
-  background: linear-gradient(180deg, oklch(0.93 0 0) 0%, oklch(0.8 0 0) 30%, oklch(0.62 0 0) 50%, oklch(0.74 0 0) 62%, oklch(0.88 0 0) 100%);
+@property --ray-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.silver-bar { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 5.5rem; text-align: left; border-radius: .5rem; cursor: pointer;
   border: 2px solid oklch(0.97 0 0); box-shadow: inset 0 -2px 0 oklch(0.45 0 0), 0 4px 10px oklch(0 0 0 / 0.3); transition: transform .2s, box-shadow .2s; }
-.silver-bar::before { content: ""; position: absolute; inset: -60% -10%; pointer-events: none; opacity: 0; transition: opacity .25s;
-  background: repeating-conic-gradient(from 0deg at 50% 50%, oklch(1 0 0 / 0.5) 0deg 6deg, transparent 6deg 18deg); mask: radial-gradient(circle, black 10%, transparent 60%); }
-.silver-bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; pointer-events: none; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.75), transparent); }
-.silver-bar:hover, .silver-bar:focus-visible, .silver-bar.is-selected { transform: scale(1.03); z-index: 1; outline: none;
-  box-shadow: 0 0 0 4px oklch(1 0 0), 0 0 18px 8px oklch(0.98 0.08 95 / 0.85), 0 0 40px 14px oklch(1 0 0 / 0.5); }
-.silver-bar:hover::before, .silver-bar.is-selected::before { opacity: 1; animation: rays 8s linear infinite; }
+.silver-bar::before { content: ""; position: absolute; inset: -38px -46px; z-index: -2; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: repeating-conic-gradient(from var(--ray-angle) at 50% 50%, oklch(1 0 0 / 0.75) 0deg 5deg, oklch(0.98 0.1 95 / 0) 5deg 15deg);
+  mask: radial-gradient(farthest-side, black 55%, transparent 100%); }
+.silver-bar::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, oklch(1 0 0 / 0.8) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat, linear-gradient(180deg, oklch(0.93 0 0) 0%, oklch(0.8 0 0) 30%, oklch(0.62 0 0) 50%, oklch(0.74 0 0) 62%, oklch(0.88 0 0) 100%);
+}
+.silver-bar:hover, .silver-bar:focus-visible, .silver-bar.is-selected { transform: scale(1.03); z-index: 2; outline: none;
+  box-shadow: 0 0 0 4px oklch(1 0 0), 0 0 18px 8px oklch(0.98 0.08 95 / 0.85), 0 0 40px 14px oklch(1 0 0 / 0.4); }
+.silver-bar:hover::before, .silver-bar:focus-visible::before, .silver-bar.is-selected::before { opacity: 1; animation: rays 10s linear infinite; }
 .silver-bar:hover::after { animation: shine .8s ease-out; }
-@keyframes shine { to { left: 130%; } }
-@keyframes rays { to { transform: rotate(360deg); } }
-.slot-icon { align-self: stretch; width: 4.75rem; display: grid; place-items: center; font-size: 2rem; position: relative; z-index: 1;
+@keyframes shine { from { background-position: -150% 0, 0 0; } to { background-position: 250% 0, 0 0; } }
+@keyframes rays { to { --ray-angle: 360deg; } }
+.tab-bar { min-height: 2.75rem; border-radius: .4rem; }
+.tab-bar::before { inset: -18px -24px; }
+.stat-icon { color: oklch(0.12 0 0); }
+.stat-chip { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; color: oklch(0.12 0 0); background: radial-gradient(circle at 35% 30%, oklch(0.99 0 0), oklch(0.72 0 0)); border: 1px solid oklch(0.35 0 0); text-shadow: none; }
+.slot-icon { align-self: stretch; width: 5.5rem; border-radius: .4rem 0 0 .4rem; display: grid; place-items: center; font-size: 2rem; position: relative; z-index: 1;
   background: linear-gradient(180deg, oklch(0.7 0 0), oklch(0.45 0 0) 50%, oklch(0.6 0 0)); border-right: 3px solid oklch(0.95 0 0); filter: drop-shadow(0 2px 0 oklch(0 0 0 / 0.4)); }
-.silver-bar > div, .silver-bar > span { position: relative; z-index: 1; }
 .hint-bar { margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1.25rem; border-radius: .5rem; font-weight: 700; font-size: 1.25rem; color: oklch(0.99 0 0); text-shadow: 1px 1px 0 oklch(0.15 0 0); background: oklch(0.35 0.03 250 / 0.6); }
 .btn-glyph { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; font-size: 1rem; color: oklch(0.25 0 0); text-shadow: none; background: radial-gradient(circle at 35% 30%, oklch(0.99 0 0), oklch(0.75 0 0)); border: 2px solid oklch(0.4 0 0); }
 .game-tile { position: relative; display: flex; flex-direction: column; border-radius: .6rem; overflow: hidden; border: 3px solid oklch(0.97 0 0); background: linear-gradient(180deg, oklch(0.9 0 0), oklch(0.65 0 0)); box-shadow: 0 4px 10px oklch(0 0 0 / 0.3); transition: transform .2s, box-shadow .2s; cursor: pointer; }
