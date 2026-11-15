@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="stone" x2="0.8" y2="1">
+      <stop stop-color="#747877" />
+      <stop offset=".43" stop-color="#555b5b" />
+      <stop offset="1" stop-color="#383f40" />
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" seed="14" />
+      <feColorMatrix values=".55 0 0 0 .15 .55 0 0 0 .16 .55 0 0 0 .16 0 0 0 .22 0" />
+    </filter>
+  </defs>
+  <rect width="720" height="360" fill="url(#stone)" />
+  <path d="M0 0h210l-35 48 24 38-51 42 18 43-42 47 14 45-38 97H0z" fill="#858987" opacity=".11" />
+  <path d="M720 0H498l27 38-32 42 46 35-21 50 39 35-12 50 45 42-22 68h152z" fill="#151a1a" opacity=".2" />
+  <rect width="720" height="360" filter="url(#grain)" opacity=".7" />
+</svg>

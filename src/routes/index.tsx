@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { GAMES, HAT_BOX, STAT_LABEL, type Stat } from "@/lib/hats";
+import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
+import { STAT_GUIDE, STAT_ORDER } from "@/lib/stats";
 import { StatIcon } from "@/components/StatIcon";
 import title from "@/assets/stats-and-hats-title.png";
 
@@ -17,54 +18,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const STATS: { key: Stat; text: string; details: string[] }[] = [
-  {
-    key: "health",
-    text: "How much damage your Skylander can take before being knocked out and having to swap in someone else.",
-    details: [
-      "Goes up every time your Skylander levels up (to level 10 in Spyro's Adventure, 15 in Giants and Swap Force).",
-      "Giants start with much more health than regular Skylanders.",
-      "Most useful for Skylanders who fight up close.",
-    ],
-  },
-  {
-    key: "speed",
-    text: "How fast your Skylander runs around Skylands.",
-    details: [
-      "Helps you dodge attacks and get through levels faster.",
-      "Speed does not change attack speed, only how fast you move.",
-      "Great for Skylanders that hit and run.",
-    ],
-  },
-  {
-    key: "armor",
-    text: "Your chance to fully deflect an incoming hit so it does no damage at all.",
-    details: [
-      "Roughly every 6 armor points gives about 1% chance to deflect.",
-      "When a hit is deflected you'll see a 'Deflect' pop up.",
-      "Stacks nicely with high health for tanky Skylanders.",
-    ],
-  },
-  {
-    key: "crit",
-    text: "Your chance for an attack to land a critical hit, dealing 50% extra damage.",
-    details: [
-      "Roughly every 5 critical hit points gives about 1% chance.",
-      "Works with every attack, so fast attackers get the most out of it.",
-      "Critical hits show a bright star burst when they land.",
-    ],
-  },
-  {
-    key: "elemental",
-    text: "Extra damage dealt in areas that match your Skylander's element.",
-    details: [
-      "Each level has element zones; look for the element symbol on the loading screen.",
-      "About 1 point = 1% bonus damage inside a matching zone.",
-      "Pick Skylanders that match the level's element to get the most from it.",
-    ],
-  },
-];
 
 function Index() {
   const [tab, setTab] = useState("home");
@@ -93,28 +46,45 @@ function Index() {
         <div className="ui-banner mt-6">{game ? `${game.title} Hats` : "What Stats Do"}</div>
 
         <section className="mt-5 space-y-5">
-          {!game &&
-            STATS.map((s) => (
-              <div key={s.key} className="silver-bar" tabIndex={0}>
-                <span className="slot-icon stat-icon"><StatIcon stat={s.key} className="h-12 w-12" /></span>
-                <div className="flex-1 px-5 py-4">
-                  <div className="ui-text text-2xl">{STAT_LABEL[s.key]}</div>
-                  <div className="ui-text mt-1 text-lg">{s.text}</div>
-                  <ul className="mt-2 list-disc space-y-1 pl-5">
-                    {s.details.map((d) => (
-                      <li key={d} className="ui-text text-base">{d}</li>
-                    ))}
-                  </ul>
-                </div>
+          {!game && (
+            <>
+              <p className="ui-text text-center text-lg">
+                Choose a stat to see how it works. Details cover Spyro&apos;s Adventure, Giants, Swap Force, and Trap Team; some mechanics vary by game.
+              </p>
+              <div className="grid gap-5 md:grid-cols-2">
+                {STAT_ORDER.map((stat) => (
+                  <Link
+                    key={stat}
+                    to="/stats/$statId"
+                    params={{ statId: stat }}
+                    className="skystone-card group block transition"
+                  >
+                    <span className="slot-icon stat-icon">
+                      <StatIcon stat={stat} className="h-12 w-12" />
+                    </span>
+                    <span className="flex-1 px-5 py-4">
+                      <span className="ui-text block text-2xl">{STAT_LABEL[stat]}</span>
+                      <span className="ui-text mt-1 block text-lg">{STAT_GUIDE[stat].summary}</span>
+                      <span className="ui-text mt-3 block text-sm text-yellow-100 underline decoration-transparent underline-offset-4 group-hover:decoration-current">
+                        Read how it works →
+                      </span>
+                    </span>
+                  </Link>
+                ))}
               </div>
-            ))}
+            </>
+          )}
 
           {game && (
             <div className="grid gap-5 md:grid-cols-2">
               {game.hats.map((hat) => (
-                <div key={hat.name} className="silver-bar" tabIndex={0}>
+                <div key={hat.name} className="skystone-card" tabIndex={0}>
                   <span className="slot-icon">
-                    <img src={hat.image ?? HAT_BOX} alt={hat.name} loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 object-contain" />
+                    {hat.image ? (
+                      <img src={hat.image} alt={hat.name} loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 object-contain" />
+                    ) : (
+                      <span aria-label={`${hat.name} image unavailable`} className="ui-text skystone-art-missing flex h-16 w-16 items-center justify-center text-3xl">?</span>
+                    )}
                   </span>
                   <div className="flex-1 px-4 py-3">
                     <div className="ui-text text-xl">{hat.name}</div>
@@ -130,6 +100,11 @@ function Index() {
                 </div>
               ))}
             </div>
+          )}
+          {game?.id === "trap" && (
+            <p className="ui-text text-center text-sm">
+              Trap Team hat names and bonuses are sourced from <a className="underline underline-offset-4" href="https://www.darkspyro.net/trapteam/hats/" target="_blank" rel="noreferrer">darkSpyro&apos;s hat guide</a>. Legacy hats are listed under their original games.
+            </p>
           )}
         </section>
       </div>
