@@ -64,25 +64,24 @@ function StatDetail() {
             </div>
           </article>
 
-          <section className="skystone-card flex-col px-5 py-4">
-            <h2 className="ui-text text-xl">Sources</h2>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              {stat.sources.map((source) => (
-                <li key={source.href}>
-                  <a className="ui-text underline underline-offset-4" href={source.href} target="_blank" rel="noreferrer">
-                    {source.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-
           <div className="flex justify-center">
             <Link to="/" className="silver-bar tab-bar">
               <span className="ui-text px-5 text-lg">← Back to Stats Guide</span>
             </Link>
           </div>
         </main>
+
+        <footer className="ui-text mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/30 px-1 pt-3 text-xs opacity-80">
+          <span>Sources:</span>
+          {stat.sources.map((source, index) => (
+            <span key={source.href} className="inline-flex items-center gap-2">
+              {index > 0 && <span aria-hidden="true">·</span>}
+              <a className="underline underline-offset-2" href={source.href} target="_blank" rel="noreferrer">
+                {source.label}
+              </a>
+            </span>
+          ))}
+        </footer>
       </div>
     </div>
   );

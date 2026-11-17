@@ -1,17 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="stone" x2="0.8" y2="1">
-      <stop stop-color="#747877" />
-      <stop offset=".43" stop-color="#555b5b" />
-      <stop offset="1" stop-color="#383f40" />
+    <linearGradient id="stone" x1="0" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#626966" />
+      <stop offset=".52" stop-color="#555d5a" />
+      <stop offset="1" stop-color="#4b5351" />
     </linearGradient>
-    <filter id="grain">
-      <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" seed="14" />
-      <feColorMatrix values=".55 0 0 0 .15 .55 0 0 0 .16 .55 0 0 0 .16 0 0 0 .22 0" />
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="29" stitchTiles="stitch" />
+      <feColorMatrix values=".6 0 0 0 .15 .6 0 0 0 .17 .6 0 0 0 .16 0 0 0 .18 0" />
     </filter>
+    <radialGradient id="mottle">
+      <stop stop-color="#a0a69f" stop-opacity=".2" />
+      <stop offset="1" stop-color="#a0a69f" stop-opacity="0" />
+    </radialGradient>
   </defs>
   <rect width="720" height="360" fill="url(#stone)" />
-  <path d="M0 0h210l-35 48 24 38-51 42 18 43-42 47 14 45-38 97H0z" fill="#858987" opacity=".11" />
-  <path d="M720 0H498l27 38-32 42 46 35-21 50 39 35-12 50 45 42-22 68h152z" fill="#151a1a" opacity=".2" />
-  <rect width="720" height="360" filter="url(#grain)" opacity=".7" />
+  <path d="M0 0h164l48 43-27 55 41 49-53 44 29 58-49 48 18 63H0z" fill="#818983" opacity=".13" />
+  <path d="M164 0h171l-22 51 38 53-47 47 28 55-57 45 31 64-31 45H171l-18-63 49-48-29-58 53-44-41-49 27-55z" fill="#252c2b" opacity=".13" />
+  <path d="M335 0h178l-34 56 52 42-36 55 47 48-58 48 34 58-38 53H313l31-45-31-64 57-45-28-55 47-47-38-53z" fill="#92988f" opacity=".09" />
+  <path d="M513 0h207v360H518l38-53-34-58 58-48-47-48 36-55-52-42z" fill="#202726" opacity=".16" />
+  <path d="M-40 70c100-48 178-40 256 8s159 36 238-8 155-36 306 10v65c-126-36-205-34-299 12s-174 39-269-6S34 108-40 137z" fill="url(#mottle)" />
+  <path d="M-30 245c88-34 176-30 257 10s163 39 250-2 168-38 285-4v54c-111-23-197-17-279 20s-181 37-272-4-163-41-241-8z" fill="#171d1c" opacity=".1" />
+  <rect width="720" height="360" filter="url(#grain)" opacity=".32" />
 </svg>

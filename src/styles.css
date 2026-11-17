@@ -176,7 +176,7 @@ body { font-family: var(--font-sans); }
 .silver-bar:hover::before, .silver-bar:focus-visible::before, .silver-bar.is-selected::before { opacity: 1; animation: rays 10s linear infinite; }
 .silver-bar:hover::after { animation: shine .8s ease-out; }
 .skystone-card { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 5.5rem; overflow: hidden; border: 2px solid #252a29; border-radius: .82rem; text-align: left; cursor: pointer;
-  color: #fff; background: #505655 url('/images/skystone-rock.svg') center / 100% 100% no-repeat;
+  color: #fff; background: #505655 url('/images/skystone-rock.svg?v=4') center / 100% 100% no-repeat;
   box-shadow: inset 0 0 0 1px rgb(174 179 174 / .48), inset 0 0 12px rgb(13 17 17 / .5), 0 4px 8px rgb(0 0 0 / .36); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 .skystone-card::before { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid rgb(184 189 181 / .24); border-radius: .78rem; pointer-events: none;
   background: url('/images/skystone-cracks.svg') center / 100% 100% no-repeat; box-shadow: inset 0 0 8px rgb(11 14 14 / .25); }
@@ -194,6 +194,7 @@ body { font-family: var(--font-sans); }
 .tab-bar { min-height: 2.75rem; border-radius: .4rem; }
 .tab-bar::before { inset: -18px -24px; }
 .stat-icon { color: oklch(0.12 0 0); }
+.stat-icon svg { filter: drop-shadow(0 0 1px white) drop-shadow(0 0 1px white); }
 .stat-chip { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; color: oklch(0.12 0 0); background: radial-gradient(circle at 35% 30%, oklch(0.99 0 0), oklch(0.72 0 0)); border: 1px solid oklch(0.35 0 0); text-shadow: none; }
 .slot-icon { align-self: stretch; width: 5.5rem; border-radius: .4rem 0 0 .4rem; display: grid; place-items: center; font-size: 2rem; position: relative; z-index: 1;
   background: linear-gradient(180deg, oklch(0.7 0 0), oklch(0.45 0 0) 50%, oklch(0.6 0 0)); border-right: 3px solid oklch(0.95 0 0); filter: drop-shadow(0 2px 0 oklch(0 0 0 / 0.4)); }
