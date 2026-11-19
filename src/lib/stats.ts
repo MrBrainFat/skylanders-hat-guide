@@ -46,15 +46,31 @@ export const STAT_GUIDE: Record<Stat, StatGuideEntry> = {
     ],
   },
   speed: {
-    summary: "How quickly a Skylander moves around a level.",
+    summary: "Movement speed; may also affect movement-based abilities.",
     explanation:
-      "Speed describes movement speed. It affects how quickly a Skylander travels and repositions, not how much damage an attack deals.",
+      "Speed primarily describes how quickly a Skylander moves. Giants and Swap Force guides say it can also affect abilities such as flying or charging. One Spyro's Adventure walkthrough claims it raises attack rate, but the available sources do not give a measured formula or establish that effect across all games.",
     facts: [
-      "A higher Speed stat means faster movement.",
-      "Different Skylanders have different movement speeds, so the same stat score may not feel identical on every character.",
-      "The listed stat is a rating; it does not translate directly into a fixed number of units per second.",
+      "A higher Speed stat means faster movement and can help with traversal or repositioning.",
+      "Some game guides say Speed affects movement abilities such as flying or charging; the value depends on the Skylander and ability.",
+      "Attack-rate improvement is claimed in one Spyro's Adventure walkthrough, but no verified point-to-attack-speed formula is available for the console games as a whole.",
+      "There is no published threshold for how much Speed is needed to dodge a given enemy attack; judge its benefit in the level and moveset you use.",
     ],
-    sources: [consoleStatsSource, trapTeamStatsSource],
+    sources: [
+      consoleStatsSource,
+      {
+        label: "GameFAQs: Spyro's Adventure walkthrough",
+        href: "https://gamefaqs.gamespot.com/pc/625203-skylanders-spyros-adventure/faqs/64432",
+      },
+      {
+        label: "GameFAQs: Giants walkthrough",
+        href: "https://gamefaqs.gamespot.com/xbox360/666530-skylanders-giants/faqs/65164",
+      },
+      {
+        label: "Swap Force stat descriptions",
+        href: "https://www.cheatcodes.com/guide/faq-and-walkthrough-skylanders-swap-force-xboxone-100641/",
+      },
+      trapTeamStatsSource,
+    ],
   },
   armor: {
     summary: "Can deflect hits or reduce damage, depending on the game.",

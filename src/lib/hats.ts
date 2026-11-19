@@ -1051,11 +1051,21 @@ export const GAMES: Game[] = [
     }
    },
    {
+    "name": "Archer Hat",
+    "image": "/images/hats/archer-hat.png",
+    "stats": { "crit": 10 }
+   },
+   {
     "name": "Asteroid Hat",
     "image": "/images/hats/asteroid-hat.png",
     "stats": {
      "health": 60
     }
+   },
+   {
+    "name": "Atom Hat",
+    "image": "/images/hats/atom-hat.png",
+    "stats": { "crit": 4 }
    },
    {
     "name": "Aviator's Cap",
@@ -1088,7 +1098,7 @@ export const GAMES: Game[] = [
     }
    },
    {
-    "name": "Baseball Cap",
+    "name": "Vintage Baseball Cap",
     "image": "/images/hats/vintage-baseball-cap.png",
     "stats": {
      "speed": 8
@@ -1128,6 +1138,11 @@ export const GAMES: Game[] = [
     }
    },
    {
+    "name": "Beret",
+    "image": "/images/hats/beret.png",
+    "stats": { "crit": 6 }
+   },
+   {
     "name": "Birthday Hat",
     "image": "/images/hats/birthday-hat.png",
     "stats": {
@@ -1140,6 +1155,11 @@ export const GAMES: Game[] = [
     "stats": {
      "crit": 5
     }
+   },
+   {
+    "name": "Coonskin Cap",
+    "image": "/images/hats/coonskin-cap.png",
+    "stats": { "crit": 7 }
    },
    {
     "name": "Boater Hat",
@@ -1262,6 +1282,11 @@ export const GAMES: Game[] = [
     }
    },
    {
+    "name": "Dangling Carrot Hat",
+    "image": "/images/hats/dangling-carrot-hat.png",
+    "stats": { "speed": 4, "elemental": 10 }
+   },
+   {
     "name": "Cowboy Hat",
     "image": "/images/hats/cowboy-hat.png",
     "stats": {
@@ -1375,10 +1400,11 @@ export const GAMES: Game[] = [
     }
    },
    {
-    "name": "Fast Food Hat",
+    "name": "Paper Fast Food Hat",
     "image": "/images/hats/paper-fast-food-hat.png",
     "stats": {
-     "armor": 2
+     "armor": 2,
+     "crit": 2
     }
    },
    {
@@ -1387,6 +1413,11 @@ export const GAMES: Game[] = [
     "stats": {
      "elemental": 5
     }
+   },
+   {
+    "name": "Firefighter Helmet",
+    "image": "/images/hats/firefighter-helmet.png",
+    "stats": { "crit": 20 }
    },
    {
     "name": "Fishbone Hat",
@@ -1683,6 +1714,11 @@ export const GAMES: Game[] = [
     }
    },
    {
+    "name": "Pirate Hat",
+    "image": "/images/hats/pirate-hat.png",
+    "stats": { "crit": 8 }
+   },
+   {
     "name": "Plunger Head",
     "image": "/images/hats/plunger-head.png",
     "stats": {
@@ -1771,6 +1807,11 @@ export const GAMES: Game[] = [
      "armor": 5,
      "elemental": 5
     }
+   },
+   {
+    "name": "Royal Crown",
+    "image": "/images/hats/royal-crown.png",
+    "stats": { "crit": 10 }
    },
    {
     "name": "Runic Headband",
@@ -1965,6 +2006,11 @@ export const GAMES: Game[] = [
     }
    },
    {
+    "name": "Traffic Cone Hat",
+    "image": "/images/hats/traffic-cone-hat.png",
+    "stats": { "crit": 11 }
+   },
+   {
     "name": "Tree Branch",
     "image": "/images/hats/tree-branch.png",
     "stats": {
@@ -2036,6 +2082,11 @@ export const GAMES: Game[] = [
     "stats": {
      "armor": 12
     }
+   },
+   {
+    "name": "Viking Helmet",
+    "image": "/images/hats/viking-helmet.png",
+    "stats": { "crit": 3 }
    },
    {
     "name": "Volcano Hat",

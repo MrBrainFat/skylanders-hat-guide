@@ -25,7 +25,7 @@ function StatDetail() {
   if (!stat) {
     return (
       <div className="sky-bg flex min-h-screen items-center justify-center px-4">
-        <div className="skystone-card flex flex-col items-center gap-4 p-8 text-center">
+        <div className="skystone-card stats-card flex flex-col items-center gap-4 p-8 text-center">
           <p className="ui-text text-2xl">That stat page could not be found.</p>
           <Link to="/" className="ui-text underline underline-offset-4">Back to Stats Guide</Link>
         </div>
@@ -40,16 +40,8 @@ function StatDetail() {
           <img src={title} alt="Skylanders Stats and Hats" className="w-full max-w-md drop-shadow-xl" />
         </header>
 
-        <nav className="mt-3 flex justify-center">
-          <Link to="/" className="silver-bar tab-bar is-selected">
-            <span className="ui-text px-5 text-lg">Stats Guide</span>
-          </Link>
-        </nav>
-
-        <div className="ui-banner mt-6">STAT DETAILS</div>
-
         <main className="mt-5 space-y-5">
-          <article className="skystone-card items-start">
+          <article className="skystone-card stats-card items-start">
             <span className="slot-icon stat-icon">
               <StatIcon stat={statId as Stat} className="h-12 w-12" />
             </span>
@@ -66,7 +58,7 @@ function StatDetail() {
 
           <div className="flex justify-center">
             <Link to="/" className="silver-bar tab-bar">
-              <span className="ui-text px-5 text-lg">← Back to Stats Guide</span>
+              <span className="ui-text px-5 text-lg">Back</span>
             </Link>
           </div>
         </main>

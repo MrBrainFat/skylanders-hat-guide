@@ -1,8 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
-import { STAT_GUIDE, STAT_ORDER } from "@/lib/stats";
+import { STAT_ORDER } from "@/lib/stats";
 import { StatIcon } from "@/components/StatIcon";
+import { HatMethodology } from "@/components/HatMethodology";
 import title from "@/assets/stats-and-hats-title.png";
 
 export const Route = createFileRoute("/")({
@@ -24,13 +26,13 @@ function normalizeHatName(name: string) {
 }
 
 function Index() {
-  const [tab, setTab] = useState("home");
+  const [tab, setTab] = useState("methodology");
   const [hatQuery, setHatQuery] = useState("");
   const [sortStat, setSortStat] = useState<Stat | "default">("default");
   const [sortDirection, setSortDirection] = useState<"desc" | "asc">("desc");
   const game = GAMES.find((g) => g.id === tab);
   const gameIndex = game ? GAMES.indexOf(game) : -1;
-  const tabs = [{ id: "home", title: "Stats Guide" }, ...GAMES.map((g) => ({ id: g.id, title: g.title }))];
+  const tabs = [{ id: "methodology", title: "Hat Methodology" }, ...GAMES.map((g) => ({ id: g.id, title: g.title }))];
   const gameStats = game ? STAT_ORDER.filter((stat) => game.hats.some((hat) => hat.stats[stat] !== undefined)) : [];
   const previousHatNames = new Set(
     gameIndex > 0
@@ -48,7 +50,8 @@ function Index() {
         .map((hat, index) => ({ hat, index }))
         .sort((a, b) => {
           if (activeSortStat === "default") {
-            return a.hat.name.localeCompare(b.hat.name, undefined, { sensitivity: "base" }) || a.index - b.index;
+            const alphabeticalOrder = a.hat.name.localeCompare(b.hat.name, undefined, { sensitivity: "base" });
+            return (sortDirection === "desc" ? -alphabeticalOrder : alphabeticalOrder) || a.index - b.index;
           }
 
           const aValue = a.hat.stats[activeSortStat];
@@ -63,12 +66,6 @@ function Index() {
     : [];
   const normalizedQuery = hatQuery.trim().toLowerCase();
   const filteredHats = sortedHats.filter((hat) => hat.name.toLowerCase().includes(normalizedQuery));
-  const hatSections = game
-    ? [
-        { id: "new", title: `New to ${game.title}`, hats: filteredHats.filter((hat) => !returningHatNames.has(hat.name)) },
-        { id: "returning", title: "Returning from earlier games", hats: filteredHats.filter((hat) => returningHatNames.has(hat.name)) },
-      ].filter((section) => section.hats.length > 0)
-    : [];
 
   return (
     <div className="sky-bg min-h-screen pb-16">
@@ -90,51 +87,33 @@ function Index() {
         </nav>
 
         <section className="mt-5 space-y-5">
-          {!game && (
-            <>
-              <p className="ui-text text-center text-lg">
-                Choose a stat to see how it works. Details cover Spyro&apos;s Adventure, Giants, Swap Force, and Trap Team; some mechanics vary by game.
-              </p>
-              <div className="grid gap-5 md:grid-cols-2">
-                {STAT_ORDER.map((stat) => (
-                  <Link
-                    key={stat}
-                    to="/stats/$statId"
-                    params={{ statId: stat }}
-                    className="skystone-card group block transition"
-                  >
-                    <span className="slot-icon stat-icon">
-                      <StatIcon stat={stat} className="h-12 w-12" />
-                    </span>
-                    <span className="flex-1 px-5 py-4">
-                      <span className="ui-text block text-2xl">{STAT_LABEL[stat]}</span>
-                      <span className="ui-text mt-1 block text-lg">{STAT_GUIDE[stat].summary}</span>
-                      <span className="ui-text mt-3 block text-sm text-yellow-100 underline decoration-transparent underline-offset-4 group-hover:decoration-current">
-                        Read how it works →
-                      </span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
+          {tab === "methodology" && <HatMethodology />}
 
           {game && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <label className="ui-text flex min-w-64 flex-1 items-center gap-2">
-                  <span className="shrink-0">Search hats</span>
-                  <input
-                    type="search"
-                    aria-label="Search hats by name"
-                    placeholder="Type a hat name"
-                    value={hatQuery}
-                    onChange={(event) => setHatQuery(event.target.value)}
-                    className="w-full max-w-sm rounded-md border border-amber-200/70 bg-stone-800 px-3 py-2 text-base text-white shadow-md placeholder:text-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-200"
-                  />
+                  <span className="sr-only">Search hats</span>
+                  <span className="relative w-full max-w-sm">
+                    <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-white/75" />
+                    <input
+                      type="search"
+                      aria-label="Search hats by name"
+                      placeholder="Search hats"
+                      value={hatQuery}
+                      onChange={(event) => setHatQuery(event.target.value)}
+                      className="w-full rounded-md border border-amber-200/70 bg-stone-800 py-2 pl-10 pr-3 text-base text-white shadow-md placeholder:text-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-200"
+                    />
+                  </span>
                 </label>
+                {gameIndex > 0 && (
+                  <span className="ui-text inline-flex items-center gap-1.5 text-xs" aria-label="Returning hat legend">
+                    <span className="returning-hat-marker" aria-hidden="true"><span className="returning-hat-glyph">✦</span></span>
+                    <span>Returning from a previous game</span>
+                  </span>
+                )}
                 <label className="ui-text flex items-center gap-2">
-                  <span>Sort hats by</span>
+                  <span className="sr-only">Sort hats by</span>
                   <select
                     id="hat-sort-stat"
                     aria-label="Sort hats by stat"
@@ -148,59 +127,56 @@ function Index() {
                     ))}
                   </select>
                 </label>
-                {activeSortStat !== "default" && (
-                  <label className="ui-text flex items-center gap-2">
-                    <span>Order</span>
-                    <select
-                      aria-label="Sort order"
-                      value={sortDirection}
-                      onChange={(event) => setSortDirection(event.target.value as "desc" | "asc")}
-                      className="rounded-md border border-amber-200/70 bg-stone-800 px-3 py-2 text-base text-white shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-200"
-                    >
-                      <option value="desc">Highest first</option>
-                      <option value="asc">Lowest first</option>
-                    </select>
-                  </label>
-                )}
+                <>
+                  <button
+                    type="button"
+                    aria-label={sortDirection === "desc" ? "Descending, click to sort ascending" : "Ascending, click to sort descending"}
+                    title={activeSortStat === "default"
+                      ? (sortDirection === "desc" ? "Z to A" : "A to Z")
+                      : (sortDirection === "desc" ? "Highest first" : "Lowest first")}
+                    onClick={() => setSortDirection(sortDirection === "desc" ? "asc" : "desc")}
+                    className="ui-text inline-flex items-center justify-center rounded-md border border-amber-200/70 bg-stone-800 p-2 text-white shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-200"
+                  >
+                    {sortDirection === "desc" ? <ArrowDown aria-hidden="true" className="h-5 w-5" /> : <ArrowUp aria-hidden="true" className="h-5 w-5" />}
+                  </button>
+                </>
               </div>
               {filteredHats.length === 0 ? (
                 <p className="ui-text text-center" role="status">No hats found for “{hatQuery.trim()}”.</p>
               ) : (
-                <div className="space-y-6">
-                  {hatSections.map((section) => (
-                    <section key={section.id} aria-labelledby={`hat-section-${section.id}`} className="space-y-4">
-                      <h2 id={`hat-section-${section.id}`} className="ui-text border-b border-white/40 pb-2 text-2xl">
-                        {section.title}
-                      </h2>
-                      <div className="grid gap-5 md:grid-cols-2">
-                        {section.hats.map((hat) => (
-                          <div key={hat.name} className="skystone-card" tabIndex={0}>
-                            <span className="slot-icon">
-                              {hat.image ? (
-                                <img src={hat.image} alt={hat.name} loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 object-contain" />
-                              ) : (
-                                <span aria-label={`${hat.name} image unavailable`} className="ui-text skystone-art-missing flex h-16 w-16 items-center justify-center text-3xl">?</span>
-                              )}
+                <div className="grid gap-5 md:grid-cols-2">
+                  {filteredHats.map((hat) => (
+                    <div key={hat.name} className="skystone-card hat-card" tabIndex={0}>
+                      <span className="slot-icon">
+                        {hat.image ? (
+                          <img src={hat.image} alt={hat.name} loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 object-contain" />
+                        ) : (
+                          <span aria-label={`${hat.name} image unavailable`} className="ui-text skystone-art-missing flex h-16 w-16 items-center justify-center text-3xl">?</span>
+                        )}
+                      </span>
+                      <div className="flex-1 px-4 py-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="ui-text min-w-0 flex-1 text-xl">{hat.name}</div>
+                          {returningHatNames.has(hat.name) && (
+                            <span className="returning-hat-marker hat-returning-symbol" role="img" aria-label="Returning from a previous game" title="Returning from a previous game">
+                              <span className="returning-hat-glyph" aria-hidden="true">✦</span>
                             </span>
-                            <div className="flex-1 px-4 py-3">
-                              <div className="ui-text text-xl">{hat.name}</div>
-                              <div className="mt-1 flex flex-col gap-1">
-                                {Object.keys(hat.stats).length === 0 ? (
-                                  <span className="ui-text text-sm">No stat bonus in this game</span>
-                                ) : (
-                                  (Object.keys(hat.stats) as Stat[]).map((s) => (
-                                    <span key={s} className="ui-text flex items-center gap-2 text-base">
-                                      <span className="stat-chip"><StatIcon stat={s} className="h-5 w-5" /></span>
-                                      <span className="text-gold">+{hat.stats[s]}</span> {STAT_LABEL[s]}
-                                    </span>
-                                  ))
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
+                          )}
+                        </div>
+                        <div className="mt-1 flex flex-col gap-1">
+                          {Object.keys(hat.stats).length === 0 ? (
+                            <span className="ui-text text-sm">No stat bonus in this game</span>
+                          ) : (
+                            (Object.keys(hat.stats) as Stat[]).map((s) => (
+                              <span key={s} className="ui-text flex items-center gap-2 text-base">
+                                <span className="stat-chip"><StatIcon stat={s} className="h-5 w-5" /></span>
+                                <span className="text-gold">+{hat.stats[s]}</span> {STAT_LABEL[s]}
+                              </span>
+                            ))
+                          )}
+                        </div>
                       </div>
-                    </section>
+                    </div>
                   ))}
                 </div>
               )}
