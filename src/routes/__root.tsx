@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SiteHeader } from "@/components/SiteHeader";
 
 function NotFoundComponent() {
   return (
@@ -81,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Portal Stats" },
+      { title: "Skylanders Stats and Hats" },
       { name: "description", content: "Skylanders stats and hats guide" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Portal Stats" },
+      { name: "author", content: "MrBrainFat" },
+      { property: "og:title", content: "Skylanders Stats and Hats" },
       { property: "og:description", content: "Skylanders stats and hats guide" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -96,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Bungee&family=Andika:wght@400;700&display=swap" },
-      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "icon", type: "image/png", href: "/favicon.png?v=2" },
     ],
   }),
   shellComponent: RootShell,
@@ -125,7 +126,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <SiteHeader />
       <Outlet />
+      <footer className="ui-text px-4 pb-4 pt-2 text-center text-xs opacity-75">
+        Made by MrBrainFat
+      </footer>
     </QueryClientProvider>
   );
 }

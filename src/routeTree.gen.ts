@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as StatsStatIdRouteImport } from './routes/stats/$statId'
 import { Route as HatsGameIdHatSlugRouteImport } from './routes/hats.$gameId.$hatSlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatsStatIdRoute = StatsStatIdRouteImport.update({
@@ -31,30 +37,34 @@ const HatsGameIdHatSlugRoute = HatsGameIdHatSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/guide': typeof GuideRoute
   '/stats/$statId': typeof StatsStatIdRoute
   '/hats/$gameId/$hatSlug': typeof HatsGameIdHatSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/guide': typeof GuideRoute
   '/stats/$statId': typeof StatsStatIdRoute
   '/hats/$gameId/$hatSlug': typeof HatsGameIdHatSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/guide': typeof GuideRoute
   '/stats/$statId': typeof StatsStatIdRoute
   '/hats/$gameId/$hatSlug': typeof HatsGameIdHatSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
+  fullPaths: '/' | '/guide' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
-  id: '__root__' | '/' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
+  to: '/' | '/guide' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
+  id: '__root__' | '/' | '/guide' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GuideRoute: typeof GuideRoute
   StatsStatIdRoute: typeof StatsStatIdRoute
   HatsGameIdHatSlugRoute: typeof HatsGameIdHatSlugRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stats/$statId': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GuideRoute: GuideRoute,
   StatsStatIdRoute: StatsStatIdRoute,
   HatsGameIdHatSlugRoute: HatsGameIdHatSlugRoute,
 }

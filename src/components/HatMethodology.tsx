@@ -1,6 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { StatIcon } from "@/components/StatIcon";
 import { STAT_LABEL } from "@/lib/hats";
+import {
+  DIFFICULTY_SURVIVAL_WEIGHT,
+  ELEMENTAL_USAGE_SCORE_DIVISOR,
+  HAT_TIER_THRESHOLDS,
+  SPEED_SCORE_WEIGHT,
+} from "@/lib/hatScoring";
 import { STAT_GUIDE, STAT_ORDER } from "@/lib/stats";
 
 const sources = [
@@ -81,33 +87,34 @@ export function HatMethodology() {
         <div aria-hidden="true" className="h-px w-full bg-white/80" />
         <h2 className="ui-text mt-2 text-center text-2xl">Methodology</h2>
       </div>
-      <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-base">
-        <li>Compare each hat&apos;s bonus with the damage this Skylander is expected to take or deal.</li>
-        <li>Use the break-even rules below to pick the winner for your game and situation.</li>
-      </ul>
+      <p className="ui-text mx-auto max-w-3xl text-center text-sm">
+        Hat Score is calculated from each hat&apos;s bonuses, the selected game&apos;s hat averages, and the chosen settings. The game-mechanics comparisons below are separate and do not change the numeric score or tier.
+      </p>
 
-      <section aria-labelledby="conversion-heading" className="space-y-3">
-        <h2 id="conversion-heading" className="ui-text text-center text-2xl">Average stat value</h2>
+      <section aria-labelledby="hat-score-method-heading" className="space-y-3">
+        <h2 id="hat-score-method-heading" className="ui-text text-center text-2xl">How Hat Score is calculated</h2>
         <p className="ui-text mx-auto max-w-3xl text-sm">
-          Following a cost-efficiency approach, use the average bonus hats grant as the baseline unit for each stat. Since every hat uses the same equipment slot and there is no in-game stat price, this estimates how much of a typical hat&apos;s stat budget each bonus represents. A hat&apos;s baseline score is the sum of each bonus divided by that stat&apos;s average.
+          For the selected game, each bonus is divided by that stat&apos;s mean positive bonus across its hats, multiplied by the weight below, then added to the other contributions.
         </p>
-        <div className="methodology-table-wrap" role="region" aria-label="Stat conversion rules">
+        <div className="methodology-table-wrap" role="region" aria-label="Hat Score formula by stat">
           <table className="methodology-table ui-text">
-            <thead><tr><th scope="col">Stat</th><th scope="col">Average hat bonus</th><th scope="col">Equivalent raw points</th><th scope="col">Hat score per point</th></tr></thead>
+            <thead><tr><th scope="col">Stat</th><th scope="col">Contribution to Hat Score</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Health</th><td>24.5</td><td>1 Health ≈ 0.29 Critical Hit ≈ 0.35 Armor ≈ 0.40 Elemental Power</td><td>0.041 per point</td></tr>
-              <tr><th scope="row">Speed</th><td>5.3</td><td>1 Speed ≈ 4.67 Health ≈ 1.65 Armor</td><td>0.190 per point</td></tr>
-              <tr><th scope="row">Armor</th><td>8.7</td><td>1 Armor ≈ 2.82 Health ≈ 0.83 Critical Hit</td><td>0.115 per point</td></tr>
-              <tr><th scope="row">Critical Hit</th><td>7.2</td><td>1 Critical Hit ≈ 3.41 Health ≈ 1.21 Armor</td><td>0.139 per point</td></tr>
-              <tr><th scope="row">Elemental Power</th><td>9.9</td><td>1 Elemental Power ≈ 2.48 Health ≈ 0.73 Critical Hit</td><td>0.101 per point</td></tr>
+              <tr><th scope="row">Max Health</th><td>(hat&apos;s Health bonus ÷ selected game&apos;s average Health bonus) × difficulty weight</td></tr>
+              <tr><th scope="row">Armor</th><td>(hat&apos;s Armor bonus ÷ selected game&apos;s average Armor bonus) × difficulty weight</td></tr>
+              <tr><th scope="row">Critical Hit</th><td>hat&apos;s Critical Hit bonus ÷ selected game&apos;s average Critical Hit bonus</td></tr>
+              <tr><th scope="row">Elemental Power</th><td>(hat&apos;s Elemental Power bonus ÷ selected game&apos;s average Elemental Power bonus) × (matching-zone use % ÷ {ELEMENTAL_USAGE_SCORE_DIVISOR})</td></tr>
+              <tr><th scope="row">Speed</th><td>(hat&apos;s Speed bonus ÷ selected game&apos;s average Speed bonus) × {SPEED_SCORE_WEIGHT}</td></tr>
             </tbody>
           </table>
         </div>
         <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm">
-          <li><strong>Formula:</strong> hat pages divide each bonus by that stat&apos;s average in the selected game, then apply the chosen difficulty, game, and matching-zone use weights. For example, a hat with the selected game&apos;s average Critical Hit bonus contributes 1 average-stat unit before any model adjustment.</li>
-          <li>The averages in this table combine all listed game appearances and show the general cross-game conversion. The live hat score uses the selected game&apos;s own averages; the page shows those reference values beside the controls.</li>
-          <li>Difficulty weights survival stats (Easy 0.75×, Medium 1×, Hard 1.25×, Nightmare 1.5×); elemental damage scales from 10% use at Solo to 100% at Always; Speed has half weight as situational utility. These are transparent tier-list assumptions, not exact game damage multipliers.</li>
-          <li>The raw average-stat score is the sum of each stat&apos;s average-unit value after its setting multiplier. Fixed grades are S ≥ 4, A ≥ 3, B ≥ 2, C ≥ 1, and D below 1; no hat-to-hat minimum or maximum rescales the result.</li>
+          <li><strong>Total:</strong> add all stat contributions; a missing bonus contributes zero. The score is linear and is never rescaled against the best or worst hat.</li>
+          <li><strong>Game averages:</strong> each mean is calculated from hats in the selected game that have a positive bonus for that stat. Changing games can change these reference averages; the hat detail page shows the values used.</li>
+          <li><strong>Difficulty:</strong> the selected weight applies to both Health and Armor: {Object.entries(DIFFICULTY_SURVIVAL_WEIGHT).map(([difficulty, weight]) => (difficulty === "default" ? "No selectable difficulty" : difficulty[0]!.toUpperCase() + difficulty.slice(1)) + " " + weight + "×").join(" · ")}.</li>
+          <li><strong>Elemental use:</strong> the slider percentage is divided by {ELEMENTAL_USAGE_SCORE_DIVISOR}; 8.3% gives Elemental Power a 0.83× weight, while 100% gives it a 10× weight. Solo is 8.3% in Spyro&apos;s Adventure, Giants, and Swap Force, and 6.7% in Trap Team.</li>
+          <li><strong>Game:</strong> each game uses its own hat averages. There is no extra game-specific Armor multiplier; difficulty is the only weight applied to Health and Armor.</li>
+          <li><strong>Fixed tiers:</strong> {HAT_TIER_THRESHOLDS.map(({ tier, minimum }, index) => { const upperBound = HAT_TIER_THRESHOLDS[index - 1]?.minimum; return tier + " " + (upperBound === undefined ? "≥ " + minimum : minimum + " to < " + upperBound); }).join(" · ")}. These cutoffs stay the same for every hat and setting.</li>
         </ul>
       </section>
 

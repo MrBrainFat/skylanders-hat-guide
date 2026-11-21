@@ -48,13 +48,16 @@ export const DIFFICULTY_OPTIONS: Record<string, { value: HatDifficulty; label: s
 };
 
 // These are tier-list weights, not claims about exact game damage multipliers.
-const DIFFICULTY_SURVIVAL_WEIGHT: Record<HatDifficulty, number> = {
+export const DIFFICULTY_SURVIVAL_WEIGHT: Record<HatDifficulty, number> = {
   default: 1,
   easy: 0.75,
   medium: 1,
   hard: 1.25,
   nightmare: 1.5,
 };
+
+export const ELEMENTAL_USAGE_SCORE_DIVISOR = 10;
+export const SPEED_SCORE_WEIGHT = 0.5;
 
 const ARMOR_GAME_WEIGHT: Record<string, number> = {
   ssa: 1,
@@ -112,7 +115,7 @@ function scoreContributions(
   elementalUsage: ElementalUsage,
 ) {
   const survivalWeight = DIFFICULTY_SURVIVAL_WEIGHT[difficulty];
-  const zoneWeight = elementalUsage / 10;
+  const zoneWeight = elementalUsage / ELEMENTAL_USAGE_SCORE_DIVISOR;
   const contributions: Partial<Record<Stat, number>> = {};
   for (const stat of STAT_ORDER) {
     const bonus = hat.stats[stat];
@@ -121,7 +124,7 @@ function scoreContributions(
     const multiplier = stat === "health" ? survivalWeight
       : stat === "armor" ? survivalWeight * (ARMOR_GAME_WEIGHT[game.id] ?? 1)
         : stat === "elemental" ? zoneWeight
-          : stat === "speed" ? 0.5 : 1;
+        : stat === "speed" ? SPEED_SCORE_WEIGHT : 1;
     contributions[stat] = (bonus / average) * multiplier;
   }
   return contributions;

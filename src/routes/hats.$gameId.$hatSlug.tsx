@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { StatIcon } from "@/components/StatIcon";
 import { HatScorePanel } from "@/components/HatScorePanel";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
-import title from "@/assets/stats-and-hats-title.png";
 
 function hatSlug(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -228,10 +227,6 @@ function HatDetail() {
   return (
     <div className="sky-bg min-h-screen pb-16">
       <div className="mx-auto max-w-5xl px-4 pt-4">
-        <header className="flex justify-center">
-          <img src={title} alt="Skylanders Stats and Hats" className="w-full max-w-md drop-shadow-xl" />
-        </header>
-
         <main className="mt-5 space-y-5">
           <article className="skystone-card stats-card items-start">
             <span className="slot-icon">
@@ -299,7 +294,7 @@ function HatDetail() {
           <HatScorePanel hatName={hat.name} initialGameId={game.id} />
 
           <div className="flex justify-center">
-            <Link to="/" search={{ game: game.id }} className="silver-bar tab-bar"><span className="ui-text px-5 text-lg">Back</span></Link>
+            <Link to="/guide" search={{ game: game.id }} className="silver-bar tab-bar"><span className="ui-text px-5 text-lg">Back</span></Link>
           </div>
         </main>
       </div>

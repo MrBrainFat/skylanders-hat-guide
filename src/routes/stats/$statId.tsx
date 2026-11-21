@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { StatIcon } from "@/components/StatIcon";
 import { STAT_LABEL, type Stat } from "@/lib/hats";
 import { STAT_GUIDE } from "@/lib/stats";
-import title from "@/assets/stats-and-hats-title.png";
 
 export const Route = createFileRoute("/stats/$statId")({
   head: ({ params }) => {
@@ -27,7 +26,7 @@ function StatDetail() {
       <div className="sky-bg flex min-h-screen items-center justify-center px-4">
         <div className="skystone-card stats-card flex flex-col items-center gap-4 p-8 text-center">
           <p className="ui-text text-2xl">That stat page could not be found.</p>
-          <Link to="/" className="ui-text underline underline-offset-4">Back to Stats Guide</Link>
+          <Link to="/guide" search={{ game: "methodology" }} className="ui-text underline underline-offset-4">Back to Stats Guide</Link>
         </div>
       </div>
     );
@@ -36,10 +35,6 @@ function StatDetail() {
   return (
     <div className="sky-bg min-h-screen pb-16">
       <div className="mx-auto max-w-5xl px-4 pt-4">
-        <header className="flex justify-center">
-          <img src={title} alt="Skylanders Stats and Hats" className="w-full max-w-md drop-shadow-xl" />
-        </header>
-
         <main className="mt-5 space-y-5">
           <article className="skystone-card stats-card items-start">
             <span className="slot-icon stat-icon">
@@ -57,7 +52,7 @@ function StatDetail() {
           </article>
 
           <div className="flex justify-center">
-            <Link to="/" className="silver-bar tab-bar">
+            <Link to="/guide" search={{ game: "methodology" }} className="silver-bar tab-bar">
               <span className="ui-text px-5 text-lg">Back</span>
             </Link>
           </div>

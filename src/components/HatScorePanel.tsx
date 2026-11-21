@@ -3,7 +3,9 @@ import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
 import { ElementalUsageControl } from "@/components/ElementalUsageControl";
 import {
   averageHatBonuses,
+  DIFFICULTY_SURVIVAL_WEIGHT,
   DIFFICULTY_OPTIONS,
+  ELEMENTAL_USAGE_SCORE_DIVISOR,
   elementalUsageMinimum,
   findHatInGame,
   formatElementalUsage,
@@ -11,6 +13,7 @@ import {
   parseElementalUsage,
   scoreHat,
   SCORE_STAT_ORDER,
+  SPEED_SCORE_WEIGHT,
   type ElementalUsage,
   type HatDifficulty,
 } from "@/lib/hatScoring";
@@ -169,7 +172,7 @@ export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
         )}
 
         <p className="ui-text text-xs opacity-75">
-          Model assumptions: Elemental Power uses a linear multiplier of matching-zone usage ÷ 10, so the slider directly controls its weight. Solo is estimated at 8.3% in the eight-element games and 6.7% in Trap Team; each slider stops at that game&apos;s floor. Survival weights are Easy 0.75×, Medium 1×, Hard 1.25×, Nightmare 1.5×; these are tier-list weights, not in-game damage multipliers. Spyro&apos;s Adventure, Giants, and Trap Team Armor use the same baseline because all three can deflect a full hit; Swap Force uses a neutral average-stat weight because its precise point curve is not established here. Speed receives half weight as situational utility. Settings are saved in this browser.
+          Model assumptions: matching-zone use is entered as a percentage and divided by {ELEMENTAL_USAGE_SCORE_DIVISOR}; Solo is 8.3% in Spyro&apos;s Adventure, Giants, and Swap Force, and 6.7% in Trap Team. Difficulty weights for Health and Armor are {Object.entries(DIFFICULTY_SURVIVAL_WEIGHT).map(([difficulty, weight]) => (difficulty === "default" ? "no selectable difficulty" : difficulty) + " " + weight + "×").join(" · ")}. No extra game-specific Armor multiplier is applied. Speed has a fixed {SPEED_SCORE_WEIGHT}× weight. These are tier-list weights, not exact in-game damage multipliers. Settings are saved in this browser.
         </p>
       </div>
     </section>
