@@ -78,7 +78,7 @@ export const STAT_GUIDE: Record<Stat, StatGuideEntry> = {
       "Armor works differently across these games. Spyro's Adventure, Giants, and Trap Team use a chance to deflect an entire hit. Swap Force uses Armor to reduce damage taken.",
     facts: [
       "In Spyro's Adventure and Giants, the estimate is about 3 Armor points per 1 percentage point of block chance.",
-      "In Trap Team, the guide estimates about 6 Armor points per 1 percentage point of deflect chance.",
+      "In Trap Team, use the same estimated conversion as Spyro's Adventure and Giants: about 3 Armor points per 1 percentage point of full-hit deflection chance.",
       "These are guide estimates for chance-based deflection; they do not describe Swap Force's damage-reduction system.",
     ],
     sources: [

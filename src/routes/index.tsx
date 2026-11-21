@@ -1,13 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
 import { STAT_ORDER } from "@/lib/stats";
 import { StatIcon } from "@/components/StatIcon";
+import { ElementalUsageControl } from "@/components/ElementalUsageControl";
 import { HatMethodology } from "@/components/HatMethodology";
+import { DIFFICULTY_OPTIONS, elementalUsageMinimum, formatElementalUsage, parseElementalUsage, scoreHat, type ElementalUsage, type HatDifficulty } from "@/lib/hatScoring";
 import title from "@/assets/stats-and-hats-title.png";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    game: typeof search["game"] === "string" ? search["game"] : "methodology",
+  }),
   head: () => ({
     meta: [
       { title: "Skylanders Stats & Hats Guide" },
@@ -25,11 +30,46 @@ function normalizeHatName(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+function hatSlug(name: string) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 function Index() {
-  const [tab, setTab] = useState("methodology");
+  const { game: initialTab } = Route.useSearch();
+  const [tab, setTab] = useState(initialTab);
   const [hatQuery, setHatQuery] = useState("");
-  const [sortStat, setSortStat] = useState<Stat | "default">("default");
-  const [sortDirection, setSortDirection] = useState<"desc" | "asc">("desc");
+  const [sortStat, setSortStat] = useState<Stat | "default" | "hatScore">("default");
+  const [sortDirection, setSortDirection] = useState<"desc" | "asc">("asc");
+  const initialGameId = initialTab === "methodology" ? "ssa" : initialTab;
+  const [scoreSettings, setScoreSettings] = useState({ gameId: initialGameId, difficulty: "medium" as HatDifficulty, elementalUsage: elementalUsageMinimum(initialGameId) as ElementalUsage });
+  const commitElementalUsage = useCallback((elementalUsage: number) => {
+    setScoreSettings((current) => ({ ...current, elementalUsage }));
+  }, []);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("skylanders-hat-score-settings-v1");
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<typeof scoreSettings>;
+        const activeGame = GAMES.find((entry) => entry.id === tab);
+        const gameId = activeGame?.id ?? "ssa";
+        const difficultyOptions = DIFFICULTY_OPTIONS[gameId] ?? DIFFICULTY_OPTIONS["ssa"]!;
+        const elementalUsage = parseElementalUsage(parsed.elementalUsage, gameId) ?? elementalUsageMinimum(gameId);
+        setScoreSettings({
+          gameId,
+          difficulty: difficultyOptions.some((option) => option.value === parsed.difficulty)
+            ? parsed.difficulty!
+            : gameId === "ssa" ? "default" : "medium",
+          elementalUsage,
+        });
+      }
+    } catch { /* use defaults */ }
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem("skylanders-hat-score-settings-v1", JSON.stringify(scoreSettings)); } catch { /* scoring still works without storage */ }
+  }, [scoreSettings]);
+  const scoreGame = GAMES.find((entry) => entry.id === scoreSettings.gameId) ?? GAMES[0]!;
+  const scoreDifficultyOptions = DIFFICULTY_OPTIONS[scoreGame.id] ?? DIFFICULTY_OPTIONS["ssa"]!;
+  const scoreDifficulty = scoreDifficultyOptions.some((item) => item.value === scoreSettings.difficulty) ? scoreSettings.difficulty : scoreDifficultyOptions[0]!.value;
   const game = GAMES.find((g) => g.id === tab);
   const gameIndex = game ? GAMES.indexOf(game) : -1;
   const tabs = [{ id: "methodology", title: "Hat Methodology" }, ...GAMES.map((g) => ({ id: g.id, title: g.title }))];
@@ -44,7 +84,22 @@ function Index() {
       .filter((hat) => hat.origin === "returning" || (hat.origin !== "new" && previousHatNames.has(normalizeHatName(hat.name))))
       .map((hat) => hat.name) ?? [],
   );
-  const activeSortStat = sortStat !== "default" && gameStats.includes(sortStat) ? sortStat : "default";
+  const activeSortStat = sortStat === "hatScore" || (sortStat !== "default" && gameStats.includes(sortStat)) ? sortStat : "default";
+  const showDownArrow = activeSortStat === "default" ? sortDirection === "asc" : sortDirection === "desc";
+  const hatScoreResults = useMemo(() => {
+    const results = new Map<string, ReturnType<typeof scoreHat>>();
+    if (game) {
+      for (const hat of game.hats) {
+        results.set(hat.name, scoreHat(hat, game, scoreDifficulty, scoreSettings.elementalUsage));
+      }
+    }
+    return results;
+  }, [game, scoreDifficulty, scoreSettings.elementalUsage]);
+  const hatScores = useMemo(() => {
+    const scores = new Map<string, number>();
+    for (const [name, result] of hatScoreResults) scores.set(name, result.score);
+    return scores;
+  }, [hatScoreResults]);
   const sortedHats = game
     ? game.hats
         .map((hat, index) => ({ hat, index }))
@@ -52,6 +107,13 @@ function Index() {
           if (activeSortStat === "default") {
             const alphabeticalOrder = a.hat.name.localeCompare(b.hat.name, undefined, { sensitivity: "base" });
             return (sortDirection === "desc" ? -alphabeticalOrder : alphabeticalOrder) || a.index - b.index;
+          }
+
+          if (activeSortStat === "hatScore") {
+            const aValue = hatScores.get(a.hat.name) ?? 0;
+            const bValue = hatScores.get(b.hat.name) ?? 0;
+            const difference = sortDirection === "desc" ? bValue - aValue : aValue - bValue;
+            return difference || a.index - b.index;
           }
 
           const aValue = a.hat.stats[activeSortStat];
@@ -64,8 +126,10 @@ function Index() {
         })
         .map(({ hat }) => hat)
     : [];
-  const normalizedQuery = hatQuery.trim().toLowerCase();
-  const filteredHats = sortedHats.filter((hat) => hat.name.toLowerCase().includes(normalizedQuery));
+  const normalizedQueries = hatQuery.split(",").map((query) => query.trim().toLowerCase()).filter(Boolean);
+  const filteredHats = sortedHats.filter((hat) =>
+    normalizedQueries.length === 0 || normalizedQueries.some((query) => hat.name.toLowerCase().includes(query)),
+  );
 
   return (
     <div className="sky-bg min-h-screen pb-16">
@@ -78,13 +142,43 @@ function Index() {
           {tabs.map((t) => (
             <button
               key={t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id);
+                if (!GAMES.some((entry) => entry.id === t.id)) return;
+                const previousMinimum = elementalUsageMinimum(scoreSettings.gameId);
+                const nextMinimum = elementalUsageMinimum(t.id);
+                const elementalUsage = scoreSettings.elementalUsage <= previousMinimum
+                  ? nextMinimum
+                  : Math.max(scoreSettings.elementalUsage, nextMinimum);
+                setScoreSettings({
+                  ...scoreSettings,
+                  gameId: t.id,
+                  difficulty: t.id === "ssa" ? "default" : scoreSettings.difficulty === "default" ? "medium" : scoreSettings.difficulty,
+                  elementalUsage,
+                });
+              }}
               className={`silver-bar tab-bar ${tab === t.id ? "is-selected" : ""}`}
             >
               <span className="ui-text px-5 text-lg">{t.title}</span>
             </button>
           ))}
         </nav>
+
+        {game && <div className="hat-global-controls mt-4 rounded-lg border border-white/30 bg-black/40 p-3" aria-label="Global hat ranking settings">
+          {scoreGame.id !== "ssa" && <label className="ui-text flex flex-col gap-1 text-sm"><span>Difficulty</span><select className="hat-score-select" value={scoreDifficulty} onChange={(event) => setScoreSettings((current) => ({ ...current, difficulty: event.target.value as HatDifficulty }))}>
+            {scoreDifficultyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select></label>}
+          <div className="hat-usage-control ui-text text-sm">
+            <ElementalUsageControl
+              id="global-elemental-usage"
+              gameId={scoreGame.id}
+              value={scoreSettings.elementalUsage}
+              minimum={elementalUsageMinimum(scoreGame.id)}
+              onCommit={commitElementalUsage}
+              caption={`Solo estimate: ${formatElementalUsage(elementalUsageMinimum(scoreGame.id))}%. The slider stops at this game's minimum; Always is 100%.`}
+            />
+          </div>
+        </div>}
 
         <section className="mt-5 space-y-5">
           {tab === "methodology" && <HatMethodology />}
@@ -118,10 +212,19 @@ function Index() {
                     id="hat-sort-stat"
                     aria-label="Sort hats by stat"
                     value={activeSortStat}
-                    onChange={(event) => setSortStat(event.target.value as Stat | "default")}
+                    onChange={(event) => {
+                      const nextSort = event.target.value as Stat | "default" | "hatScore";
+                      const arrowPointsDown = activeSortStat === "default" ? sortDirection === "asc" : sortDirection === "desc";
+                      const nextDirection = nextSort === "default"
+                        ? (arrowPointsDown ? "asc" : "desc")
+                        : (arrowPointsDown ? "desc" : "asc");
+                      setSortDirection(nextDirection);
+                      setSortStat(nextSort);
+                    }}
                     className="rounded-md border border-amber-200/70 bg-stone-800 px-3 py-2 text-base text-white shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-200"
                   >
                     <option value="default">Alphabetical order</option>
+                    <option value="hatScore">Hat Score</option>
                     {gameStats.map((stat) => (
                       <option key={stat} value={stat}>{STAT_LABEL[stat]}</option>
                     ))}
@@ -137,7 +240,7 @@ function Index() {
                     onClick={() => setSortDirection(sortDirection === "desc" ? "asc" : "desc")}
                     className="ui-text inline-flex items-center justify-center rounded-md border border-amber-200/70 bg-stone-800 p-2 text-white shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-200"
                   >
-                    {sortDirection === "desc" ? <ArrowDown aria-hidden="true" className="h-5 w-5" /> : <ArrowUp aria-hidden="true" className="h-5 w-5" />}
+                    {showDownArrow ? <ArrowDown aria-hidden="true" className="h-5 w-5" /> : <ArrowUp aria-hidden="true" className="h-5 w-5" />}
                   </button>
                 </>
               </div>
@@ -145,8 +248,16 @@ function Index() {
                 <p className="ui-text text-center" role="status">No hats found for “{hatQuery.trim()}”.</p>
               ) : (
                 <div className="grid gap-5 md:grid-cols-2">
-                  {filteredHats.map((hat) => (
-                    <div key={hat.name} className="skystone-card hat-card" tabIndex={0}>
+                  {filteredHats.map((hat) => {
+                    const result = hatScoreResults.get(hat.name)!;
+                    return (
+                      <Link
+                        key={hat.name}
+                        to="/hats/$gameId/$hatSlug"
+                        params={{ gameId: game.id, hatSlug: hatSlug(hat.name) }}
+                        className="skystone-card hat-card"
+                        aria-label={`Details for ${hat.name} in ${game.title}`}
+                      >
                       <span className="slot-icon">
                         {hat.image ? (
                           <img src={hat.image} alt={hat.name} loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 object-contain" />
@@ -157,11 +268,10 @@ function Index() {
                       <div className="flex-1 px-4 py-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="ui-text min-w-0 flex-1 text-xl">{hat.name}</div>
-                          {returningHatNames.has(hat.name) && (
-                            <span className="returning-hat-marker hat-returning-symbol" role="img" aria-label="Returning from a previous game" title="Returning from a previous game">
-                              <span className="returning-hat-glyph" aria-hidden="true">✦</span>
-                            </span>
-                          )}
+                          <span className="hat-card-badges">
+                            {returningHatNames.has(hat.name) && <span className="returning-hat-marker" role="img" aria-label="Returning from a previous game" title="Returning from a previous game"><span className="returning-hat-glyph" aria-hidden="true">✦</span></span>}
+                            <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span>
+                          </span>
                         </div>
                         <div className="mt-1 flex flex-col gap-1">
                           {Object.keys(hat.stats).length === 0 ? (
@@ -176,8 +286,9 @@ function Index() {
                           )}
                         </div>
                       </div>
-                    </div>
-                  ))}
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
             </>

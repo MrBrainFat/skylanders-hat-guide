@@ -1,5 +1,5 @@
 export type Stat = "health" | "speed" | "armor" | "crit" | "elemental";
-export type Hat = { name: string; image: string | null; stats: Partial<Record<Stat, number>>; origin?: "new" | "returning" };
+export type Hat = { name: string; image: string | null; stats: Partial<Record<Stat, number>>; origin?: "new" | "returning"; location?: string };
 export type Game = { id: string; title: string; year: number; cover: string; hats: Hat[] };
 
 export const STAT_LABEL: Record<Stat, string> = {
@@ -2233,7 +2233,6 @@ const trapTeamLegacyHatStats: { name: string; imageName?: string; stats: Partial
   { name: "Santa Hat", stats: { armor: 20 } },
   { name: "Tiki Hat", stats: { elemental: 10 } },
   { name: "Trojan Helmet", stats: { armor: 10 } },
-  { name: "Wizard Hat (Legacy)", imageName: "Wizard Hat", stats: { elemental: 25 } },
   { name: "Pumpkin Hat", stats: { armor: 10 } },
   { name: "Pirate Doo Rag", stats: { speed: 4 } },
   { name: "Cossack Hat", stats: { elemental: 10 } },

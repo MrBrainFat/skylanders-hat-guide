@@ -1,7 +1,6 @@
-import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { StatIcon } from "@/components/StatIcon";
-import { STAT_LABEL, type Stat } from "@/lib/hats";
+import { STAT_LABEL } from "@/lib/hats";
 import { STAT_GUIDE, STAT_ORDER } from "@/lib/stats";
 
 const sources = [
@@ -47,19 +46,6 @@ const sources = [
   },
 ];
 
-function StatHeading({ stat }: { stat: Stat }) {
-  return (
-    <h3 className="ui-text flex items-center gap-2 text-xl">
-      <StatIcon stat={stat} className="h-7 w-7" />
-      {STAT_LABEL[stat]}
-    </h3>
-  );
-}
-
-function MethodCard({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <article className={`skystone-card methodology-card flex-col items-start gap-3 p-5 ${className}`}>{children}</article>;
-}
-
 export function HatMethodology() {
   return (
     <div className="space-y-5">
@@ -83,7 +69,7 @@ export function HatMethodology() {
                 <span className="ui-text block text-2xl">{STAT_LABEL[stat]}</span>
                 <span className="ui-text mt-1 block text-lg">{STAT_GUIDE[stat].summary}</span>
                 <span className="ui-text mt-3 block text-sm text-yellow-100 underline decoration-transparent underline-offset-4 group-hover:decoration-current">
-                  Read how it works →
+                  Details
                 </span>
               </span>
             </Link>
@@ -95,145 +81,81 @@ export function HatMethodology() {
         <div aria-hidden="true" className="h-px w-full bg-white/80" />
         <h2 className="ui-text mt-2 text-center text-2xl">Methodology</h2>
       </div>
-      <p className="ui-text text-center text-lg">
-        A strong hat is one that helps this Skylander do its job in the game and difficulty you are playing. There is no single stat winner for every character or level.
-      </p>
+      <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-base">
+        <li>Compare each hat&apos;s bonus with the damage this Skylander is expected to take or deal.</li>
+        <li>Use the break-even rules below to pick the winner for your game and situation.</li>
+      </ul>
+
+      <section aria-labelledby="conversion-heading" className="space-y-3">
+        <h2 id="conversion-heading" className="ui-text text-center text-2xl">Average stat value</h2>
+        <p className="ui-text mx-auto max-w-3xl text-sm">
+          Following a cost-efficiency approach, use the average bonus hats grant as the baseline unit for each stat. Since every hat uses the same equipment slot and there is no in-game stat price, this estimates how much of a typical hat&apos;s stat budget each bonus represents. A hat&apos;s baseline score is the sum of each bonus divided by that stat&apos;s average.
+        </p>
+        <div className="methodology-table-wrap" role="region" aria-label="Stat conversion rules">
+          <table className="methodology-table ui-text">
+            <thead><tr><th scope="col">Stat</th><th scope="col">Average hat bonus</th><th scope="col">Equivalent raw points</th><th scope="col">Hat score per point</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Health</th><td>24.5</td><td>1 Health ≈ 0.29 Critical Hit ≈ 0.35 Armor ≈ 0.40 Elemental Power</td><td>0.041 per point</td></tr>
+              <tr><th scope="row">Speed</th><td>5.3</td><td>1 Speed ≈ 4.67 Health ≈ 1.65 Armor</td><td>0.190 per point</td></tr>
+              <tr><th scope="row">Armor</th><td>8.7</td><td>1 Armor ≈ 2.82 Health ≈ 0.83 Critical Hit</td><td>0.115 per point</td></tr>
+              <tr><th scope="row">Critical Hit</th><td>7.2</td><td>1 Critical Hit ≈ 3.41 Health ≈ 1.21 Armor</td><td>0.139 per point</td></tr>
+              <tr><th scope="row">Elemental Power</th><td>9.9</td><td>1 Elemental Power ≈ 2.48 Health ≈ 0.73 Critical Hit</td><td>0.101 per point</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm">
+          <li><strong>Formula:</strong> hat pages divide each bonus by that stat&apos;s average in the selected game, then apply the chosen difficulty, game, and matching-zone use weights. For example, a hat with the selected game&apos;s average Critical Hit bonus contributes 1 average-stat unit before any model adjustment.</li>
+          <li>The averages in this table combine all listed game appearances and show the general cross-game conversion. The live hat score uses the selected game&apos;s own averages; the page shows those reference values beside the controls.</li>
+          <li>Difficulty weights survival stats (Easy 0.75×, Medium 1×, Hard 1.25×, Nightmare 1.5×); elemental damage scales from 10% use at Solo to 100% at Always; Speed has half weight as situational utility. These are transparent tier-list assumptions, not exact game damage multipliers.</li>
+          <li>The raw average-stat score is the sum of each stat&apos;s average-unit value after its setting multiplier. Fixed grades are S ≥ 4, A ≥ 3, B ≥ 2, C ≥ 1, and D below 1; no hat-to-hat minimum or maximum rescales the result.</li>
+        </ul>
+      </section>
 
       <section aria-labelledby="survival-heading" className="space-y-3">
         <h2 id="survival-heading" className="ui-text text-center text-2xl">Survival</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          <MethodCard>
-            <StatHeading stat="health" />
-            <p className="ui-text text-base">Health is a guaranteed buffer: each extra point lets the Skylander take one more point of damage before being knocked out. It is the safer default when you need to survive a specific hit or have few Skylanders to rotate in.</p>
-          </MethodCard>
-          <MethodCard>
-            <StatHeading stat="armor" />
-            <p className="ui-text text-base">In Spyro&apos;s Adventure, Giants, and Trap Team, Armor can deflect an eligible attack completely, but the result is a chance. It can prevent more damage than a Health bonus over many incoming attacks, while being less dependable on any one hit.</p>
-            <p className="ui-text text-sm">Swap Force changes Armor into damage reduction on each hit. That can be valuable in a long fight with repeated attacks; Health can still be better against a large burst or a hit that would otherwise knock you out.</p>
-          </MethodCard>
+        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm">
+          <li><strong>H</strong> = extra Health from the hat.</li>
+          <li><strong>A</strong> = extra Armor from the hat.</li>
+          <li><strong>D</strong> = incoming damage this Skylander would take during the encounter before Armor.</li>
+        </ul>
+        <div className="methodology-table-wrap" role="region" aria-label="Survival comparison">
+          <table className="methodology-table ui-text">
+            <thead><tr><th scope="col">Games</th><th scope="col">Definitive rule</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Spyro&apos;s Adventure &amp; Giants</th><td><ul className="list-disc space-y-1 pl-5"><li>Armor wins on expected damage when <strong>D × A ÷ 300 &gt; H</strong>; otherwise Health wins.</li><li>Each 3 Armor adds about a 1% chance to block an entire hit.</li><li>Health wins when its fixed bonus is needed to survive a particular hit.</li></ul></td></tr>
+              <tr><th scope="row">Trap Team</th><td><ul className="list-disc space-y-1 pl-5"><li>Armor wins on expected damage when <strong>D × A ÷ 300 &gt; H</strong>; otherwise Health wins.</li><li>Like Spyro&apos;s Adventure and Giants, each 3 Armor adds about a 1% chance to block all damage from a hit.</li><li>Health wins when its fixed bonus is needed to survive a particular hit.</li></ul></td></tr>
+              <tr><th scope="row">Swap Force</th><td><ul className="list-disc space-y-1 pl-5"><li>Armor wins when its percentage reduction prevents more than <strong>H</strong> total Health during the encounter; Health wins below that point.</li><li>Higher difficulty increases incoming damage, which pushes the result toward Armor.</li><li>Health wins if its fixed bonus prevents a knockout.</li></ul></td></tr>
+            </tbody>
+          </table>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <MethodCard>
-            <h3 className="ui-text text-lg">When Health wins</h3>
-            <ul className="ui-text list-disc space-y-1 pl-5 text-base">
-              <li>The extra Health changes whether a hit knocks you out.</li>
-              <li>You are playing with a limited roster or want reliable protection.</li>
-              <li>Incoming damage comes in a small number of large hits.</li>
-            </ul>
-          </MethodCard>
-          <MethodCard>
-            <h3 className="ui-text text-lg">When Armor can win</h3>
-            <ul className="ui-text list-disc space-y-1 pl-5 text-base">
-              <li>Many eligible attacks are expected over the level or fight.</li>
-              <li>The Armor increase is large enough to prevent more damage on average than the Health bonus adds.</li>
-              <li>In Swap Force, repeated hits make per-hit damage reduction especially useful.</li>
-            </ul>
-          </MethodCard>
-        </div>
+        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm"><li>Use damage and hit counts for this Skylander alone.</li><li>Harder difficulty raises D; co-op and a larger roster do not pool Health or Armor.</li></ul>
       </section>
 
       <section aria-labelledby="damage-heading" className="space-y-3">
         <h2 id="damage-heading" className="ui-text text-center text-2xl">Damage</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          <MethodCard>
-            <StatHeading stat="elemental" />
-            <p className="ui-text text-base">Elemental Power adds damage in matching Elemental Zones. Its value depends on how many of your attacks land while your Skylander is in a matching zone.</p>
-          </MethodCard>
-          <MethodCard>
-            <StatHeading stat="crit" />
-            <p className="ui-text text-base">Critical Hit makes eligible attacks deal extra damage at random. It works outside matching zones too, so it is the more consistent offensive choice across a mixed route.</p>
-          </MethodCard>
+        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm">
+          <li><strong>E</strong> = extra Elemental Power; <strong>C</strong> = extra Critical Hit.</li>
+          <li><strong>Z</strong> = share of attacks made in a matching Elemental Zone, as a decimal (for example, 20% = 0.2).</li>
+        </ul>
+        <div className="methodology-table-wrap" role="region" aria-label="Damage comparison">
+          <table className="methodology-table ui-text">
+            <thead><tr><th scope="col">Games</th><th scope="col">Definitive rule</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Spyro&apos;s Adventure, Giants &amp; Trap Team</th><td><ul className="list-disc space-y-1 pl-5"><li>Compare <strong>Z × E</strong> with <strong>0.1 × C</strong>.</li><li>Elemental Power wins when Z × E is larger; Critical Hit wins when 0.1 × C is larger; equal values tie.</li><li>For equal-size bonuses, the cutoff is 10% of attacks in matching zones.</li></ul></td></tr>
+              <tr><th scope="row">Swap Force</th><td><ul className="list-disc space-y-1 pl-5"><li><strong>p/m</strong> = current Critical Hit chance/multiplier; <strong>Δp/Δm</strong> = the hat&apos;s increases.</li><li>Critical Hit wins if <strong>(p + Δp) × (m + Δm − 1) − p × (m − 1) &gt; Z × E ÷ 100</strong>.</li><li>Elemental Power wins below that value; equality is a tie.</li></ul></td></tr>
+            </tbody>
+          </table>
         </div>
-        <MethodCard>
-          <h3 className="ui-text text-lg">The break-even rule for Spyro&apos;s Adventure, Giants, and Trap Team</h3>
-          <p className="ui-text text-base">In these games, about 5 Critical Hit points add 1 percentage point of crit chance, and a crit deals 50% extra damage. That makes each Critical Hit point worth roughly 0.1% expected damage per attack. Each Elemental Power point adds 1% damage, but only in a matching zone.</p>
-          <div className="ui-text rounded-md border border-amber-100/50 bg-black/25 p-3 text-base">
-            <strong>For equal stat-point increases:</strong> Critical Hit wins when fewer than 10% of your attacks are in matching zones; Elemental Power wins above 10%; they are roughly even at 10%.
-          </div>
-          <p className="ui-text text-sm">For hats with different bonus sizes, compare the bonus amounts too: matching-zone attack share × Elemental Power increase versus Critical Hit increase × about 0.1% per point. This is an expected-damage estimate, not a guarantee on an individual attack.</p>
-        </MethodCard>
       </section>
 
       <section aria-labelledby="speed-heading" className="space-y-3">
         <h2 id="speed-heading" className="ui-text text-center text-2xl">Speed</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          <MethodCard>
-            <StatHeading stat="speed" />
-            <p className="ui-text text-base">Speed raises movement speed, so it can help with traversal and repositioning. Giants and Swap Force guides also say it affects movement abilities such as flying or charging.</p>
-            <p className="ui-text text-sm">One Spyro&apos;s Adventure walkthrough says Speed raises both movement and attack rate, but gives no measured rate. Other references say Speed is difficult to measure, so treat a general attack-speed benefit as unconfirmed outside that claim.</p>
-          </MethodCard>
-          <MethodCard>
-            <h3 className="ui-text text-lg">My verdict</h3>
-            <p className="ui-text text-base">For ordinary story combat, Speed is usually a lower-priority hat stat than the direct Health, Armor, Critical Hit, or Elemental Power bonuses. If you already dodge common enemy wind-ups comfortably, extra movement may prevent few additional hits.</p>
-            <p className="ui-text text-base">Speed becomes worthwhile for timed challenges and time attacks, for Skylanders whose flying or charging moves benefit from it, or when faster repositioning helps you avoid a specific boss attack. The Trap Team guide, for example, recommends flying to avoid some of Kaos&apos;s arena attacks.</p>
-          </MethodCard>
-        </div>
-        <MethodCard>
-          <h3 className="ui-text text-lg">What the evidence does and does not establish</h3>
-          <ul className="ui-text list-disc space-y-2 pl-5 text-base">
-            <li><strong>Movement:</strong> Speed is consistently described as making a Skylander move faster.</li>
-            <li><strong>Abilities:</strong> Giants and Swap Force descriptions mention flying and charging; this can matter for a character whose movement attack is part of its damage plan.</li>
-            <li><strong>Attack rate:</strong> One Spyro&apos;s Adventure walkthrough claims a faster attack rate, but the available references do not provide a verified point-to-attack-speed formula or establish the effect across all four games.</li>
-            <li><strong>Dodge value:</strong> Faster movement can help evade attacks, but there is no measured threshold showing how much Speed is needed to beat an enemy wind-up. If base movement already lets you dodge reliably, the extra defensive value is small for your play.</li>
-          </ul>
-          <p className="ui-text text-sm">Practical rating: low priority for a general-purpose story hat; potentially high for a timed objective or a movement-ability build. Test the exact Skylander and move before assigning Speed a universal score.</p>
-        </MethodCard>
-      </section>
-
-      <section aria-label="Game comparison rules" className="space-y-3">
-        <div className="methodology-table-wrap" role="region" aria-label="Stat comparison verdicts">
-          <table className="methodology-table ui-text">
-            <caption className="sr-only">Stat winners in Spyro&apos;s Adventure, Giants, and Trap Team</caption>
-            <thead>
-              <tr>
-                <th scope="col">Game group</th>
-                <th scope="col">Survival verdict</th>
-                <th scope="col">Damage verdict</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Spyro&apos;s Adventure, Giants, and Trap Team</th>
-                <td><strong>Health wins for reliable survival.</strong> Armor can win on expected value across many attacks. It randomly blocks whole hits: about +1 percentage point per 3 Armor in Spyro&apos;s Adventure and Giants, and per 6 Armor in Trap Team.</td>
-                <td><strong>EP wins above 10% matching-zone attacks; Critical Hit wins below 10%.</strong> They are roughly even at 10% for equal point increases. Trap Team&apos;s guide says +5 Critical Hit adds 1 percentage point of crit chance. Same-element collection also raises EP.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="methodology-table-wrap" role="region" aria-label="Swap Force stat comparison verdicts">
-          <table className="methodology-table ui-text">
-            <caption className="sr-only">Stat winners in Swap Force</caption>
-            <thead>
-              <tr>
-                <th scope="col">Game</th>
-                <th scope="col">Survival verdict</th>
-                <th scope="col">Damage verdict</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Swap Force</th>
-                <td><strong>Health wins when its guaranteed buffer prevents a knockout.</strong> Armor wins only when its per-hit reduction adds up to more than the hat&apos;s extra Health over the fight.</td>
-                <td><strong>EP wins when its zone bonus beats the expected crit gain; Crit wins when most attacks are outside matching zones.</strong> There is no fixed cutoff because Swap Force has a separate Crit Multiplier. Compare the character&apos;s crit chance and multiplier with the EP bonus.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-base"><li>Usually lower priority for story play if you already dodge comfortably.</li><li>Can be valuable for timed goals, movement abilities, or fights where faster repositioning matters.</li></ul>
       </section>
 
       <section aria-label="Gameplay context" className="space-y-3">
-        <div className="grid gap-4 md:grid-cols-2">
-          <MethodCard>
-            <h3 className="ui-text text-lg">Difficulty</h3>
-            <p className="ui-text text-base">Harder settings make enemies tougher or their attacks more dangerous in games such as Swap Force and Trap Team. That raises the value of staying alive and of ending fights sooner, but the available guides do not show the stat conversion rates changing with difficulty. On hard settings, judge Health by whether it crosses a knockout threshold; judge Armor by expected damage prevented over the incoming hits.</p>
-            <p className="ui-text text-sm">In the three block-based games, the 10% offense break-even stays the same if your matching-zone attack share stays the same. Harder fights may give you more attacks over which Critical Hit can average out.</p>
-          </MethodCard>
-          <MethodCard>
-            <h3 className="ui-text text-lg">One Skylander, a roster, or co-op</h3>
-            <p className="ui-text text-base">A larger collection of same-element Skylanders can raise Elemental Power in Spyro&apos;s Adventure, Giants, and Trap Team. That is a collection bonus, not a stat pool shared by two active players.</p>
-            <p className="ui-text text-base">In co-op, assess each Skylander separately: its own Health and Armor protect that figure, and its own Elemental Power applies when it is in a matching zone. A larger bench can make it easier to rotate characters and choose an element that fits the level.</p>
-          </MethodCard>
-        </div>
+        <h2 className="ui-text text-center text-lg">Adjust for your run</h2>
+        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm"><li>Harder difficulty can raise the value of survival; sources show no change to stat conversion rates.</li><li>Judge each Skylander separately. A larger roster helps with rotation.</li><li>Same-element collections can boost Elemental Power in Spyro&apos;s Adventure, Giants, and Trap Team.</li></ul>
       </section>
 
       <footer className="ui-text flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/30 px-1 pt-3 text-xs opacity-80">

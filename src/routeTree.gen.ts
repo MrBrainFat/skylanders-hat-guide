@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StatsStatIdRouteImport } from './routes/stats/$statId'
+import { Route as HatsGameIdHatSlugRouteImport } from './routes/hats.$gameId.$hatSlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const StatsStatIdRoute = StatsStatIdRouteImport.update({
   path: '/stats/$statId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HatsGameIdHatSlugRoute = HatsGameIdHatSlugRouteImport.update({
+  id: '/hats/$gameId/$hatSlug',
+  path: '/hats/$gameId/$hatSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/stats/$statId': typeof StatsStatIdRoute
+  '/hats/$gameId/$hatSlug': typeof HatsGameIdHatSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/stats/$statId': typeof StatsStatIdRoute
+  '/hats/$gameId/$hatSlug': typeof HatsGameIdHatSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/stats/$statId': typeof StatsStatIdRoute
+  '/hats/$gameId/$hatSlug': typeof HatsGameIdHatSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/stats/$statId'
+  fullPaths: '/' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/stats/$statId'
-  id: '__root__' | '/' | '/stats/$statId'
+  to: '/' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
+  id: '__root__' | '/' | '/stats/$statId' | '/hats/$gameId/$hatSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   StatsStatIdRoute: typeof StatsStatIdRoute
+  HatsGameIdHatSlugRoute: typeof HatsGameIdHatSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatsStatIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hats/$gameId/$hatSlug': {
+      id: '/hats/$gameId/$hatSlug'
+      path: '/hats/$gameId/$hatSlug'
+      fullPath: '/hats/$gameId/$hatSlug'
+      preLoaderRoute: typeof HatsGameIdHatSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   StatsStatIdRoute: StatsStatIdRoute,
+  HatsGameIdHatSlugRoute: HatsGameIdHatSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
