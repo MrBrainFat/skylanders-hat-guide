@@ -6,7 +6,7 @@ export type ElementalUsage = number;
 export const DEFAULT_ELEMENTAL_USAGE = 8.3;
 export const TRAP_TEAM_ELEMENTAL_USAGE_MIN = 6.7;
 export const ELEMENTAL_USAGE_MAX = 100;
-export const ELEMENTAL_USAGE_STEP = 0.01;
+export const ELEMENTAL_USAGE_STEP = 1;
 
 export function elementalUsageMinimum(gameId: string) {
   return gameId === "trap" ? TRAP_TEAM_ELEMENTAL_USAGE_MIN : DEFAULT_ELEMENTAL_USAGE;
@@ -22,7 +22,7 @@ export function parseElementalUsage(value: unknown, gameId = "ssa"): ElementalUs
   if (value === "solo") return elementalUsageMinimum(gameId);
   if (typeof value === "number" && Number.isFinite(value)) {
     const clamped = Math.max(elementalUsageMinimum(gameId), Math.min(ELEMENTAL_USAGE_MAX, value));
-    return Math.round(clamped * 100) / 100;
+    return Math.round(clamped);
   }
   if (typeof value === "string" && value in LEGACY_ELEMENTAL_USAGE) {
     return LEGACY_ELEMENTAL_USAGE[value];
@@ -35,11 +35,14 @@ export function elementalTypeCount(gameId: string) {
 }
 
 export function formatElementalUsage(percent: number) {
-  return String(Number(percent.toFixed(2)));
+  return String(Math.round(percent));
 }
 
 const standardDifficulties = ["easy", "medium", "hard", "nightmare"] as const;
-const standardDifficultyOptions = standardDifficulties.map((value) => ({ value, label: value[0]!.toUpperCase() + value.slice(1) }));
+const standardDifficultyOptions = standardDifficulties.map((value) => ({
+  value,
+  label: value === "medium" ? "Normal" : value[0]!.toUpperCase() + value.slice(1),
+}));
 export const DIFFICULTY_OPTIONS: Record<string, { value: HatDifficulty; label: string }[]> = {
   ssa: [{ value: "default", label: "No selectable difficulty" }],
   giants: standardDifficultyOptions,
@@ -47,8 +50,16 @@ export const DIFFICULTY_OPTIONS: Record<string, { value: HatDifficulty; label: s
   trap: standardDifficultyOptions,
 };
 
-// These are tier-list weights, not claims about exact game damage multipliers.
-export const DIFFICULTY_SURVIVAL_WEIGHT: Record<HatDifficulty, number> = {
+// Difficulty weights are tier-list assumptions, not claims about exact game damage multipliers.
+export const DIFFICULTY_HEALTH_WEIGHT: Record<HatDifficulty, number> = {
+  default: 1,
+  easy: 1.25,
+  medium: 1,
+  hard: 0.9,
+  nightmare: 0.8,
+};
+
+export const DIFFICULTY_ARMOR_WEIGHT: Record<HatDifficulty, number> = {
   default: 1,
   easy: 0.75,
   medium: 1,
@@ -58,13 +69,6 @@ export const DIFFICULTY_SURVIVAL_WEIGHT: Record<HatDifficulty, number> = {
 
 export const ELEMENTAL_USAGE_SCORE_DIVISOR = 10;
 export const SPEED_SCORE_WEIGHT = 0.5;
-
-const ARMOR_GAME_WEIGHT: Record<string, number> = {
-  ssa: 1,
-  giants: 1,
-  swap: 1,
-  trap: 1,
-};
 
 export const HAT_TIER_THRESHOLDS = [
   { tier: "S", minimum: 4 },
@@ -101,7 +105,7 @@ export function averageHatBonuses(game: Game): Partial<Record<Stat, number>> {
 
 export function scoreHat(hat: Hat, game: Game, difficulty: HatDifficulty, elementalUsage: ElementalUsage) {
   const averages = averageHatBonuses(game);
-  const contributions = scoreContributions(hat, game, averages, difficulty, elementalUsage);
+  const contributions = scoreContributions(hat, averages, difficulty, elementalUsage);
   const score = Object.values(contributions).reduce((sum, value) => sum + (value ?? 0), 0);
   const tier = HAT_TIER_THRESHOLDS.find(({ minimum }) => score >= minimum)?.tier ?? "D";
   return { score, contributions, averages, tier };
@@ -109,20 +113,20 @@ export function scoreHat(hat: Hat, game: Game, difficulty: HatDifficulty, elemen
 
 function scoreContributions(
   hat: Hat,
-  game: Game,
   averages: Partial<Record<Stat, number>>,
   difficulty: HatDifficulty,
   elementalUsage: ElementalUsage,
 ) {
-  const survivalWeight = DIFFICULTY_SURVIVAL_WEIGHT[difficulty];
+  const healthWeight = DIFFICULTY_HEALTH_WEIGHT[difficulty];
+  const armorWeight = DIFFICULTY_ARMOR_WEIGHT[difficulty];
   const zoneWeight = elementalUsage / ELEMENTAL_USAGE_SCORE_DIVISOR;
   const contributions: Partial<Record<Stat, number>> = {};
   for (const stat of STAT_ORDER) {
     const bonus = hat.stats[stat];
     const average = averages[stat];
     if (bonus === undefined || !average) continue;
-    const multiplier = stat === "health" ? survivalWeight
-      : stat === "armor" ? survivalWeight * (ARMOR_GAME_WEIGHT[game.id] ?? 1)
+    const multiplier = stat === "health" ? healthWeight
+      : stat === "armor" ? armorWeight
         : stat === "elemental" ? zoneWeight
         : stat === "speed" ? SPEED_SCORE_WEIGHT : 1;
     contributions[stat] = (bonus / average) * multiplier;

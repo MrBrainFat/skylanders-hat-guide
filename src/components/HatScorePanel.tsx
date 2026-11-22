@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
 import { ElementalUsageControl } from "@/components/ElementalUsageControl";
 import {
-  averageHatBonuses,
-  DIFFICULTY_SURVIVAL_WEIGHT,
+  DIFFICULTY_ARMOR_WEIGHT,
+  DIFFICULTY_HEALTH_WEIGHT,
   DIFFICULTY_OPTIONS,
   ELEMENTAL_USAGE_SCORE_DIVISOR,
   elementalUsageMinimum,
@@ -32,7 +32,8 @@ function isDifficulty(value: unknown): value is HatDifficulty {
 }
 
 export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
-  const initialGame = GAMES.find((game) => game.id === initialGameId) ?? GAMES[0]!;
+  const availableGames = useMemo(() => GAMES.filter((game) => findHatInGame(game, hatName)), [hatName]);
+  const initialGame = availableGames.find((game) => game.id === initialGameId) ?? availableGames.at(-1) ?? GAMES[0]!;
   const [settings, setSettings] = useState<ScoreSettings>({ gameId: initialGame.id, difficulty: initialGame.id === "ssa" ? "default" : "medium", elementalUsage: elementalUsageMinimum(initialGame.id) });
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const commitElementalUsage = useCallback((elementalUsage: number) => {
@@ -44,7 +45,7 @@ export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
       const saved = window.localStorage.getItem(SETTINGS_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<ScoreSettings>;
-        const game = GAMES.find((entry) => entry.id === parsed.gameId);
+        const game = availableGames.find((entry) => entry.id === parsed.gameId) ?? initialGame;
         if (game) {
         const allowedDifficulty = getDifficultyOptions(game.id).some((option) => option.value === parsed.difficulty);
           const elementalUsage = parseElementalUsage(parsed.elementalUsage, game.id) ?? elementalUsageMinimum(game.id);
@@ -59,7 +60,7 @@ export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
       // Ignore malformed local settings and use the page's game as the default.
     }
     setSettingsLoaded(true);
-  }, []);
+  }, [availableGames, initialGame]);
 
   useEffect(() => {
     if (!settingsLoaded) return;
@@ -71,16 +72,15 @@ export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
   }, [settings, settingsLoaded]);
 
 
-  const game = GAMES.find((entry) => entry.id === settings.gameId) ?? initialGame;
+  const game = availableGames.find((entry) => entry.id === settings.gameId) ?? initialGame;
   const selectedHat = findHatInGame(game, hatName);
   const difficultyOptions = getDifficultyOptions(game.id);
   const difficulty = difficultyOptions.some((option) => option.value === settings.difficulty)
     ? settings.difficulty
     : difficultyOptions[0]!.value;
-  const averages = useMemo(() => averageHatBonuses(game), [game]);
   const result = selectedHat ? scoreHat(selectedHat, game, difficulty, settings.elementalUsage) : null;
   const updateGame = (gameId: string) => {
-    const nextGame = GAMES.find((entry) => entry.id === gameId);
+    const nextGame = availableGames.find((entry) => entry.id === gameId);
     if (!nextGame) return;
     const elementalUsage = settings.elementalUsage <= elementalUsageMinimum(settings.gameId)
       ? elementalUsageMinimum(gameId)
@@ -105,10 +105,10 @@ export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
           <label className="ui-text flex flex-col gap-1 text-sm">
             <span>Game</span>
             <select value={game.id} onChange={(event) => updateGame(event.target.value)} className="hat-score-select">
-              {GAMES.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
+              {availableGames.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}</option>)}
             </select>
           </label>
-          <label className="ui-text flex flex-col gap-1 text-sm">
+          {game.id !== "ssa" && <label className="ui-text flex flex-col gap-1 text-sm">
             <span>Difficulty</span>
             <select
               value={difficulty}
@@ -117,7 +117,7 @@ export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
             >
               {difficultyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
-          </label>
+          </label>}
           <div className="hat-usage-control ui-text flex flex-col gap-1 text-sm">
             <ElementalUsageControl
               id="detail-elemental-usage"
@@ -129,10 +129,6 @@ export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
             />
           </div>
         </div>
-
-        <p className="ui-text text-xs">
-          Average {game.title} hat bonuses used as the reference: {SCORE_STAT_ORDER.filter((stat) => averages[stat] !== undefined).map((stat) => `${STAT_LABEL[stat]} +${averages[stat]?.toFixed(1)}`).join(" · ")}.
-        </p>
 
         {selectedHat && result ? (
           <>
@@ -167,13 +163,9 @@ export function HatScorePanel({ hatName, initialGameId }: HatScorePanelProps) {
         ) : (
           <div className="hat-score-unavailable" role="status">
             <p className="ui-text">{hatName} has no entry in {game.title}, so it cannot be scored for that game.</p>
-            <p className="ui-text text-xs">Average bonuses used for this game: {SCORE_STAT_ORDER.filter((stat) => averages[stat] !== undefined).map((stat) => `${STAT_LABEL[stat]} +${averages[stat]?.toFixed(1)}`).join(" · ")}.</p>
           </div>
         )}
 
-        <p className="ui-text text-xs opacity-75">
-          Model assumptions: matching-zone use is entered as a percentage and divided by {ELEMENTAL_USAGE_SCORE_DIVISOR}; Solo is 8.3% in Spyro&apos;s Adventure, Giants, and Swap Force, and 6.7% in Trap Team. Difficulty weights for Health and Armor are {Object.entries(DIFFICULTY_SURVIVAL_WEIGHT).map(([difficulty, weight]) => (difficulty === "default" ? "no selectable difficulty" : difficulty) + " " + weight + "×").join(" · ")}. No extra game-specific Armor multiplier is applied. Speed has a fixed {SPEED_SCORE_WEIGHT}× weight. These are tier-list weights, not exact in-game damage multipliers. Settings are saved in this browser.
-        </p>
       </div>
     </section>
   );

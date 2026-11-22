@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { StatIcon } from "@/components/StatIcon";
 import { STAT_LABEL } from "@/lib/hats";
 import {
-  DIFFICULTY_SURVIVAL_WEIGHT,
+  DIFFICULTY_ARMOR_WEIGHT,
+  DIFFICULTY_HEALTH_WEIGHT,
   ELEMENTAL_USAGE_SCORE_DIVISOR,
   HAT_TIER_THRESHOLDS,
   SPEED_SCORE_WEIGHT,
@@ -110,10 +111,11 @@ export function HatMethodology() {
         </div>
         <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm">
           <li><strong>Total:</strong> add all stat contributions; a missing bonus contributes zero. The score is linear and is never rescaled against the best or worst hat.</li>
-          <li><strong>Game averages:</strong> each mean is calculated from hats in the selected game that have a positive bonus for that stat. Changing games can change these reference averages; the hat detail page shows the values used.</li>
-          <li><strong>Difficulty:</strong> the selected weight applies to both Health and Armor: {Object.entries(DIFFICULTY_SURVIVAL_WEIGHT).map(([difficulty, weight]) => (difficulty === "default" ? "No selectable difficulty" : difficulty[0]!.toUpperCase() + difficulty.slice(1)) + " " + weight + "×").join(" · ")}.</li>
+          <li><strong>Game-specific reference averages:</strong> the scoring method recalculates each stat&apos;s average using only hats in the selected game that have a positive bonus for that stat. This customizes the score baseline to the game you choose.</li>
+          <li><strong>Max Health difficulty weights:</strong> {Object.entries(DIFFICULTY_HEALTH_WEIGHT).map(([difficulty, weight]) => (difficulty === "default" ? "No selectable difficulty" : difficulty === "medium" ? "Normal" : difficulty[0]!.toUpperCase() + difficulty.slice(1)) + " " + weight + "×").join(" · ")}.</li>
+          <li><strong>Armor difficulty weights:</strong> {Object.entries(DIFFICULTY_ARMOR_WEIGHT).map(([difficulty, weight]) => (difficulty === "default" ? "No selectable difficulty" : difficulty === "medium" ? "Normal" : difficulty[0]!.toUpperCase() + difficulty.slice(1)) + " " + weight + "×").join(" · ")}.</li>
           <li><strong>Elemental use:</strong> the slider percentage is divided by {ELEMENTAL_USAGE_SCORE_DIVISOR}; 8.3% gives Elemental Power a 0.83× weight, while 100% gives it a 10× weight. Solo is 8.3% in Spyro&apos;s Adventure, Giants, and Swap Force, and 6.7% in Trap Team.</li>
-          <li><strong>Game:</strong> each game uses its own hat averages. There is no extra game-specific Armor multiplier; difficulty is the only weight applied to Health and Armor.</li>
+          <li><strong>Game:</strong> each game uses its own hat averages. There is no extra game-specific Armor multiplier; difficulty is the only additional weight applied to Armor.</li>
           <li><strong>Fixed tiers:</strong> {HAT_TIER_THRESHOLDS.map(({ tier, minimum }, index) => { const upperBound = HAT_TIER_THRESHOLDS[index - 1]?.minimum; return tier + " " + (upperBound === undefined ? "≥ " + minimum : minimum + " to < " + upperBound); }).join(" · ")}. These cutoffs stay the same for every hat and setting.</li>
         </ul>
       </section>
@@ -162,7 +164,7 @@ export function HatMethodology() {
 
       <section aria-label="Gameplay context" className="space-y-3">
         <h2 className="ui-text text-center text-lg">Adjust for your run</h2>
-        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm"><li>Harder difficulty can raise the value of survival; sources show no change to stat conversion rates.</li><li>Judge each Skylander separately. A larger roster helps with rotation.</li><li>Same-element collections can boost Elemental Power in Spyro&apos;s Adventure, Giants, and Trap Team.</li></ul>
+        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm"><li>The difficulty weights above are scoring assumptions; they do not change the games&apos; underlying stat mechanics.</li><li>Judge each Skylander separately. A larger roster helps with rotation.</li><li>Same-element collections can boost Elemental Power in Spyro&apos;s Adventure, Giants, and Trap Team.</li></ul>
       </section>
 
       <footer className="ui-text flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/30 px-1 pt-3 text-xs opacity-80">

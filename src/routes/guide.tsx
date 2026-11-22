@@ -14,9 +14,9 @@ export const Route = createFileRoute("/guide")({
   }),
   head: () => ({
     meta: [
-      { title: "Skylanders Stats & Hats Guide" },
+      { title: "Skylanders Stats & Hats" },
       { name: "description", content: "Learn what every Skylanders stat does and browse every hat and its bonuses per game." },
-      { property: "og:title", content: "Skylanders Stats & Hats Guide" },
+      { property: "og:title", content: "Skylanders Stats & Hats" },
       { property: "og:description", content: "Every Skylanders stat explained, plus every hat and its stat bonus per game." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

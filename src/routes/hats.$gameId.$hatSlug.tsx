@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { StatIcon } from "@/components/StatIcon";
 import { HatScorePanel } from "@/components/HatScorePanel";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
+import { recordHatView } from "@/lib/hatViews";
 
 function hatSlug(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -168,7 +170,7 @@ export const Route = createFileRoute("/hats/$gameId/$hatSlug")({
     const hat = game?.hats.find((entry) => hatSlug(entry.name) === params.hatSlug);
     return {
       meta: [
-        { title: hat && game ? `${hat.name} (${game.title}) | Skylanders Stats & Hats Guide` : "Hat details | Skylanders Stats & Hats Guide" },
+        { title: hat && game ? `${hat.name} (${game.title}) | Skylanders Stats & Hats` : "Hat details | Skylanders Stats & Hats" },
         { name: "description", content: hat && game ? `${hat.name} bonuses in ${game.title}.` : "Skylanders hat details." },
       ],
     };
@@ -181,13 +183,16 @@ function HatDetail() {
   const gameIndex = GAMES.findIndex((entry) => entry.id === gameId);
   const game = GAMES[gameIndex];
   const hat = game?.hats.find((entry) => hatSlug(entry.name) === selectedHatSlug);
+  useEffect(() => {
+    if (game && hat) recordHatView(game.id, hat.name);
+  }, [game, hat]);
 
   if (!game || !hat) {
     return (
       <div className="sky-bg flex min-h-screen items-center justify-center px-4">
         <div className="skystone-card stats-card flex flex-col items-center gap-4 p-8 text-center">
           <p className="ui-text text-2xl">That hat page could not be found.</p>
-          <Link to="/" className="silver-bar tab-bar"><span className="ui-text px-5 text-lg">Back</span></Link>
+          <Link to="/" className="site-button ui-text inline-flex items-center justify-center rounded-lg px-5 text-lg"><span>Back</span></Link>
         </div>
       </div>
     );
@@ -241,10 +246,7 @@ function HatDetail() {
               <h1 className="ui-text text-3xl">{hat.name}</h1>
               <div className="mt-3 flex items-center gap-2">
                 {isReturning ? (
-                  <>
-                    <span className="returning-hat-marker" aria-hidden="true"><span className="returning-hat-glyph">✦</span></span>
-                    <p className="ui-text text-sm">Returning hat.</p>
-                  </>
+                  <p className="ui-text text-sm">Returning hat.</p>
                 ) : (
                   <p className="ui-text text-sm">New to {game.title}.</p>
                 )}
@@ -263,9 +265,6 @@ function HatDetail() {
                 </p>
               )}
 
-              <h2 className="ui-text mt-5 text-xl">
-                {bonusesChange ? "Bonuses across games" : hatVersions.length > 1 ? "Bonus across these games" : `Bonus in ${game.title}`}
-              </h2>
               <ul className="mt-2 flex flex-col gap-3">
                 {bonusGroups.map(({ games: versionGameTitles, stats }) => {
                   const statEntries = Object.entries(stats) as [Stat, number][];
@@ -294,7 +293,7 @@ function HatDetail() {
           <HatScorePanel hatName={hat.name} initialGameId={game.id} />
 
           <div className="flex justify-center">
-            <Link to="/guide" search={{ game: game.id }} className="silver-bar tab-bar"><span className="ui-text px-5 text-lg">Back</span></Link>
+            <Link to="/guide" search={{ game: game.id }} className="site-button ui-text inline-flex items-center justify-center rounded-lg px-5 text-lg"><span>Back</span></Link>
           </div>
         </main>
       </div>

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/stats/$statId")({
     const name = stat ? STAT_LABEL[params.statId as Stat] : "Stat details";
     return {
       meta: [
-        { title: `${name} | Skylanders Stats & Hats Guide` },
+        { title: `${name} | Skylanders Stats & Hats` },
         { name: "description", content: stat?.summary ?? "Detailed Skylanders stat explanations." },
       ],
     };
@@ -52,8 +52,8 @@ function StatDetail() {
           </article>
 
           <div className="flex justify-center">
-            <Link to="/guide" search={{ game: "methodology" }} className="silver-bar tab-bar">
-              <span className="ui-text px-5 text-lg">Back</span>
+            <Link to="/guide" search={{ game: "methodology" }} className="site-button ui-text inline-flex items-center justify-center rounded-lg px-5 text-lg">
+              <span>Back</span>
             </Link>
           </div>
         </main>
