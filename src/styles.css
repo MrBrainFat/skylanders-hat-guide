@@ -179,11 +179,14 @@ body { font-family: var(--font-sans); }
 .global-site-search-input:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .global-site-search-submit { position: absolute; z-index: 1; top: 50%; left: .35rem; display: grid; width: 1.8rem; height: 1.8rem; transform: translateY(-50%); place-items: center; border: 0; border-radius: .35rem; background: transparent; color: rgb(255 255 255 / .88); cursor: pointer; }
 .global-site-search-submit:hover, .global-site-search-submit:focus-visible { background: rgb(255 255 255 / .14); outline: 1px solid rgb(255 255 255 / .75); }
-.global-site-search-results { position: fixed; z-index: 1000; display: grid; gap: .2rem; padding: .3rem; border: 1px solid rgb(255 255 255 / .5); border-radius: .65rem; background: rgb(28 34 33 / .98); box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+.global-site-search-results { position: fixed; z-index: 1000; display: grid; gap: .2rem; max-height: min(70vh, 32rem); overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; padding: .3rem; border: 1px solid rgb(255 255 255 / .5); border-radius: .65rem; background: rgb(28 34 33 / .98); box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+.global-site-search-results::-webkit-scrollbar { display: none; }
 .global-site-search-result { display: flex; min-height: 2.7rem; align-items: center; gap: .65rem; padding: .3rem .5rem; border: 0; border-radius: .4rem; background: transparent; color: white; text-align: left; cursor: pointer; }
 .global-site-search-result:hover, .global-site-search-result:focus-visible { outline: 1px solid rgb(255 255 255 / .75); background: rgb(255 255 255 / .1); }
 .global-site-search-result-image, .global-site-search-stat { display: grid; width: 2rem; height: 2rem; flex: 0 0 2rem; place-items: center; object-fit: contain; }
 .global-site-search-result-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.global-site-search-view-more { min-height: 2.4rem; margin-top: .15rem; border: 1px solid rgb(255 255 255 / .35); border-radius: .4rem; background: rgb(255 255 255 / .08); cursor: pointer; }
+.global-site-search-view-more:hover, .global-site-search-view-more:focus-visible { background: rgb(255 255 255 / .16); outline: 1px solid rgb(255 255 255 / .75); }
 .sky-bg { background: transparent; }
 .title-glow { background: linear-gradient(oklch(0.99 0.01 230) 35%, oklch(0.82 0.09 225) 60%, oklch(0.62 0.13 240)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 3px oklch(0.22 0.07 260); paint-order: stroke fill; filter: drop-shadow(0 6px 0 oklch(0.2 0.07 260)) drop-shadow(0 10px 18px oklch(0 0 0 / 0.35)); }
 .ui-text { color: oklch(0.99 0 0); font-weight: 700; text-shadow: -1px -1px 0 oklch(0.15 0 0), 1px -1px 0 oklch(0.15 0 0), -1px 1px 0 oklch(0.15 0 0), 2px 2px 0 oklch(0.15 0 0); }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Info } from "lucide-react";
 import {
   ELEMENTAL_USAGE_MAX,
   ELEMENTAL_USAGE_STEP,
@@ -18,6 +19,8 @@ type ElementalUsageControlProps = {
 export function ElementalUsageControl({ id, gameId, value, minimum, onCommit, caption }: ElementalUsageControlProps) {
   const [draft, setDraft] = useState(value);
   const [textValue, setTextValue] = useState(formatElementalUsage(value));
+  const maximumStep = Math.ceil((ELEMENTAL_USAGE_MAX - minimum) / ELEMENTAL_USAGE_STEP - 1e-9);
+  const sliderStep = Math.min(maximumStep, Math.round((draft - minimum) / ELEMENTAL_USAGE_STEP));
 
   useEffect(() => {
     const normalized = Math.max(minimum, value);
@@ -46,7 +49,12 @@ export function ElementalUsageControl({ id, gameId, value, minimum, onCommit, ca
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={`${id}-number`}>Matching Elemental Zone usage</label>
+        <label htmlFor={`${id}-number`} className="inline-flex items-center gap-1.5">
+          % of hits in correct Elemental Zone
+          <span role="img" tabIndex={0} className="inline-flex" title="Estimate what percentage of your attacks land while you are in a matching Elemental Zone. Elemental Power only adds damage to hits made in that zone." aria-label="About percentage of hits in the correct Elemental Zone">
+            <Info aria-hidden="true" className="h-4 w-4 cursor-help opacity-80" />
+          </span>
+        </label>
         <span className="flex items-center gap-1">
           <input
             id={`${id}-number`}
@@ -54,7 +62,7 @@ export function ElementalUsageControl({ id, gameId, value, minimum, onCommit, ca
             type="number"
             min={minimum}
             max={ELEMENTAL_USAGE_MAX}
-            step={ELEMENTAL_USAGE_STEP}
+            step="0.1"
             inputMode="decimal"
             aria-label="Matching Elemental Zone usage percentage"
             value={textValue}
@@ -80,12 +88,15 @@ export function ElementalUsageControl({ id, gameId, value, minimum, onCommit, ca
         id={`${id}-range`}
         className="hat-score-range"
         type="range"
-        min={minimum}
-        max={ELEMENTAL_USAGE_MAX}
+        min={0}
+        max={maximumStep}
         step={ELEMENTAL_USAGE_STEP}
-        value={draft}
+        value={sliderStep}
         onChange={(event) => {
-          const nextValue = Number(event.target.value);
+          const stepIndex = Number(event.target.value);
+          const nextValue = stepIndex === maximumStep
+            ? ELEMENTAL_USAGE_MAX
+            : minimum + stepIndex * ELEMENTAL_USAGE_STEP;
           setDraft(nextValue);
           setTextValue(formatElementalUsage(nextValue));
         }}

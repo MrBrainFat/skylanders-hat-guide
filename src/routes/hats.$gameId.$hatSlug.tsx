@@ -180,8 +180,7 @@ export const Route = createFileRoute("/hats/$gameId/$hatSlug")({
 
 function HatDetail() {
   const { gameId, hatSlug: selectedHatSlug } = Route.useParams();
-  const gameIndex = GAMES.findIndex((entry) => entry.id === gameId);
-  const game = GAMES[gameIndex];
+  const game = GAMES.find((entry) => entry.id === gameId);
   const hat = game?.hats.find((entry) => hatSlug(entry.name) === selectedHatSlug);
   useEffect(() => {
     if (game && hat) recordHatView(game.id, hat.name);
@@ -198,10 +197,6 @@ function HatDetail() {
     );
   }
 
-  const previousGames = GAMES.slice(0, gameIndex).filter((previousGame) =>
-    previousGame.hats.some((previousHat) => normalizeHatName(previousHat.name) === normalizeHatName(hat.name)),
-  );
-  const isReturning = hat.origin === "returning" || (hat.origin !== "new" && previousGames.length > 0);
   const selectedHatAliases = hatNameAliases(hat.name);
   const hatVersions = GAMES.flatMap((versionGame) => {
     const versionHat = versionGame.id === game.id
@@ -242,15 +237,8 @@ function HatDetail() {
               )}
             </span>
             <div className="flex-1 px-5 py-4">
-              <p className="ui-text text-sm">Originally from {originalGame.title}</p>
+              <p className="ui-text text-sm">{originalGame.title}</p>
               <h1 className="ui-text text-3xl">{hat.name}</h1>
-              <div className="mt-3 flex items-center gap-2">
-                {isReturning ? (
-                  <p className="ui-text text-sm">Returning hat.</p>
-                ) : (
-                  <p className="ui-text text-sm">New to {game.title}.</p>
-                )}
-              </div>
 
               <h2 className="ui-text mt-5 text-xl">Where to find it</h2>
               {hatLocations.length > 0 ? (
@@ -290,7 +278,7 @@ function HatDetail() {
             </div>
           </article>
 
-          <HatScorePanel hatName={hat.name} initialGameId={game.id} />
+          <HatScorePanel key={normalizeHatName(hat.name)} hatName={hat.name} />
 
           <div className="flex justify-center">
             <Link to="/guide" search={{ game: game.id }} className="site-button ui-text inline-flex items-center justify-center rounded-lg px-5 text-lg"><span>Back</span></Link>

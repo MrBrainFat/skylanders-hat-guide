@@ -15,21 +15,33 @@ const SECTIONS = [
   })),
 ];
 
-const HAT_SEARCH_ITEMS = [...new Map(GAMES.flatMap((game) => game.hats.map((hat) => [
-  normalizeHatName(hat.name),
-  {
-    type: "hat" as const,
-    label: hat.name,
-    searchText: hat.name,
-    gameId: game.id,
-    image: hat.image,
-    hatSlug: hat.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
-  },
-] as const))).values()];
+const hatSearchItemsByName = new Map<string, {
+  type: "hat";
+  label: string;
+  searchText: string;
+  gameId: string;
+  image: string | null;
+  hatSlug: string;
+}>();
+for (const game of GAMES) {
+  for (const hat of game.hats) {
+    const key = normalizeHatName(hat.name);
+    if (hatSearchItemsByName.has(key)) continue;
+    hatSearchItemsByName.set(key, {
+      type: "hat",
+      label: hat.name,
+      searchText: hat.name,
+      gameId: game.id,
+      image: hat.image,
+      hatSlug: hat.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+    });
+  }
+}
+const HAT_SEARCH_ITEMS = [...hatSearchItemsByName.values()];
 
 const SITE_SEARCH_ITEMS = [
   ...SECTIONS.map((section) => ({ type: "section" as const, label: section.title, searchText: section.title, sectionId: section.id, image: `/images/runes/${section.rune.toLowerCase()}.png?v=2` })),
-  ...STAT_ORDER.map((stat) => ({ type: "stat" as const, label: `${STAT_LABEL[stat]} — Stat explanation`, searchText: STAT_LABEL[stat], statId: stat })),
+  ...STAT_ORDER.map((stat) => ({ type: "stat" as const, label: STAT_LABEL[stat], searchText: STAT_LABEL[stat], statId: stat })),
   ...HAT_SEARCH_ITEMS,
 ];
 
@@ -37,11 +49,13 @@ function SiteSearch() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
+  const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const [position, setPosition] = useState({ left: 0, top: 0, width: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
-  const suggestions = query.trim()
-    ? SITE_SEARCH_ITEMS.filter((item) => item.searchText.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) || item.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0, 3)
+  const matchingSuggestions = query.trim()
+    ? SITE_SEARCH_ITEMS.filter((item) => item.searchText.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) || item.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
     : [];
+  const suggestions = showAllSuggestions ? matchingSuggestions : matchingSuggestions.slice(0, 3);
 
   function updateDropdownPosition() {
     const rect = inputRef.current?.getBoundingClientRect();
@@ -62,6 +76,7 @@ function SiteSearch() {
   function openResult(result: (typeof SITE_SEARCH_ITEMS)[number]) {
     setFocused(false);
     setQuery("");
+    setShowAllSuggestions(false);
     if (result.type === "section") void navigate({ to: "/guide", search: { game: result.sectionId } });
     else if (result.type === "stat") void navigate({ to: "/stats/$statId", params: { statId: result.statId } });
     else void navigate({ to: "/hats/$gameId/$hatSlug", params: { gameId: result.gameId, hatSlug: result.hatSlug } });
@@ -89,7 +104,7 @@ function SiteSearch() {
         aria-label="Search hats, games, and stats"
         placeholder="Search the site"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => { setQuery(event.target.value); setShowAllSuggestions(false); }}
         onFocus={() => { setFocused(true); updateDropdownPosition(); }}
         onBlur={() => setFocused(false)}
         className="global-site-search-input ui-text"
@@ -97,8 +112,9 @@ function SiteSearch() {
       {focused && suggestions.length > 0 && <div className="global-site-search-results" style={position} role="listbox" aria-label="Search suggestions">
         {suggestions.map((item) => <button key={`${item.type}:${item.label}`} type="button" role="option" className="global-site-search-result" onMouseDown={(event) => event.preventDefault()} onClick={() => openResult(item)}>
           {item.type === "stat" ? <span className="global-site-search-stat"><StatIcon stat={item.statId} className="h-6 w-6" /></span> : <img className="global-site-search-result-image" src={item.image ?? undefined} alt="" />}
-          <span className="global-site-search-result-text">{item.type === "hat" ? item.label : item.type === "stat" ? `${STAT_LABEL[item.statId]} · Stat explanation` : item.label}</span>
+          <span className="global-site-search-result-text">{item.label}</span>
         </button>)}
+        {matchingSuggestions.length > 3 && <button type="button" className="global-site-search-view-more ui-text" onMouseDown={(event) => event.preventDefault()} onClick={() => setShowAllSuggestions((current) => !current)}>{showAllSuggestions ? "View Less" : "View More"}</button>}
       </div>}
     </form>
   );
@@ -108,7 +124,7 @@ export function SiteHeader() {
   const activeSection = useRouterState({
     select: (state) => {
       const pathname = state.location.pathname;
-      if (pathname.startsWith("/hats/")) return pathname.split("/")[2] ?? "";
+      if (pathname.startsWith("/hats/")) return "";
       if (pathname.startsWith("/stats/")) return "methodology";
       if (pathname === "/guide") {
         const search = state.location.search as Record<string, unknown>;

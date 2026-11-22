@@ -6,7 +6,7 @@ export type ElementalUsage = number;
 export const DEFAULT_ELEMENTAL_USAGE = 8.3;
 export const TRAP_TEAM_ELEMENTAL_USAGE_MIN = 6.7;
 export const ELEMENTAL_USAGE_MAX = 100;
-export const ELEMENTAL_USAGE_STEP = 1;
+export const ELEMENTAL_USAGE_STEP = 0.1;
 
 export function elementalUsageMinimum(gameId: string) {
   return gameId === "trap" ? TRAP_TEAM_ELEMENTAL_USAGE_MIN : DEFAULT_ELEMENTAL_USAGE;
@@ -21,8 +21,7 @@ const LEGACY_ELEMENTAL_USAGE: Record<string, number> = {
 export function parseElementalUsage(value: unknown, gameId = "ssa"): ElementalUsage | undefined {
   if (value === "solo") return elementalUsageMinimum(gameId);
   if (typeof value === "number" && Number.isFinite(value)) {
-    const clamped = Math.max(elementalUsageMinimum(gameId), Math.min(ELEMENTAL_USAGE_MAX, value));
-    return Math.round(clamped);
+    return Math.max(elementalUsageMinimum(gameId), Math.min(ELEMENTAL_USAGE_MAX, value));
   }
   if (typeof value === "string" && value in LEGACY_ELEMENTAL_USAGE) {
     return LEGACY_ELEMENTAL_USAGE[value];
@@ -35,7 +34,7 @@ export function elementalTypeCount(gameId: string) {
 }
 
 export function formatElementalUsage(percent: number) {
-  return String(Math.round(percent));
+  return Number.isInteger(percent) ? String(percent) : percent.toFixed(1);
 }
 
 const standardDifficulties = ["easy", "medium", "hard", "nightmare"] as const;
@@ -50,15 +49,16 @@ export const DIFFICULTY_OPTIONS: Record<string, { value: HatDifficulty; label: s
   trap: standardDifficultyOptions,
 };
 
-// Difficulty weights are tier-list assumptions, not claims about exact game damage multipliers.
+// Health's hat bonus is a fixed amount, so difficulty does not change its score weight.
 export const DIFFICULTY_HEALTH_WEIGHT: Record<HatDifficulty, number> = {
   default: 1,
-  easy: 1.25,
+  easy: 1,
   medium: 1,
-  hard: 0.9,
-  nightmare: 0.8,
+  hard: 1,
+  nightmare: 1,
 };
 
+export const PERCENTAGE_DIVISOR = 100;
 export const DIFFICULTY_ARMOR_WEIGHT: Record<HatDifficulty, number> = {
   default: 1,
   easy: 0.75,
@@ -66,9 +66,29 @@ export const DIFFICULTY_ARMOR_WEIGHT: Record<HatDifficulty, number> = {
   hard: 1.25,
   nightmare: 1.5,
 };
-
-export const ELEMENTAL_USAGE_SCORE_DIVISOR = 10;
 export const SPEED_SCORE_WEIGHT = 0.5;
+
+// Expected effect per point, measured as a fraction of the relevant damage total.
+// SSA/Giants: ~1% more full-hit blocks per 3 Armor (community-measured estimate).
+// Trap Team: 1% more full-hit blocks per 6 Armor (Prima guide).
+// Swap Force's sources confirm damage reduction but do not give a per-point rate.
+const ARMOR_DAMAGE_PREVENTED_PER_POINT: Partial<Record<string, number>> = {
+  ssa: 1 / 300,
+  giants: 1 / 300,
+  trap: 1 / 600,
+};
+// +5 Crit = +1 percentage point chance at 1.5x damage, or +0.1% expected damage.
+export const CRIT_EXPECTED_DAMAGE_PER_POINT = 0.001;
+
+export function armorScoreWeight(game: Game, averages = averageHatBonuses(game)) {
+  const armorEffect = ARMOR_DAMAGE_PREVENTED_PER_POINT[game.id];
+  const averageArmor = averages.armor;
+  const averageCrit = averages.crit;
+  // Where a game-specific Armor rate is unpublished, retain an explicit neutral
+  // baseline rather than substituting an unsupported damage formula.
+  if (!armorEffect || !averageArmor || !averageCrit) return 1;
+  return (averageArmor * armorEffect) / (averageCrit * CRIT_EXPECTED_DAMAGE_PER_POINT);
+}
 
 export const HAT_TIER_THRESHOLDS = [
   { tier: "S", minimum: 4 },
@@ -105,7 +125,7 @@ export function averageHatBonuses(game: Game): Partial<Record<Stat, number>> {
 
 export function scoreHat(hat: Hat, game: Game, difficulty: HatDifficulty, elementalUsage: ElementalUsage) {
   const averages = averageHatBonuses(game);
-  const contributions = scoreContributions(hat, averages, difficulty, elementalUsage);
+  const contributions = scoreContributions(hat, game, averages, difficulty, elementalUsage);
   const score = Object.values(contributions).reduce((sum, value) => sum + (value ?? 0), 0);
   const tier = HAT_TIER_THRESHOLDS.find(({ minimum }) => score >= minimum)?.tier ?? "D";
   return { score, contributions, averages, tier };
@@ -113,13 +133,14 @@ export function scoreHat(hat: Hat, game: Game, difficulty: HatDifficulty, elemen
 
 function scoreContributions(
   hat: Hat,
+  game: Game,
   averages: Partial<Record<Stat, number>>,
   difficulty: HatDifficulty,
   elementalUsage: ElementalUsage,
 ) {
   const healthWeight = DIFFICULTY_HEALTH_WEIGHT[difficulty];
-  const armorWeight = DIFFICULTY_ARMOR_WEIGHT[difficulty];
-  const zoneWeight = elementalUsage / ELEMENTAL_USAGE_SCORE_DIVISOR;
+  const armorWeight = armorScoreWeight(game, averages)
+    * (game.id === "swap" ? DIFFICULTY_ARMOR_WEIGHT[difficulty] : 1);
   const contributions: Partial<Record<Stat, number>> = {};
   for (const stat of STAT_ORDER) {
     const bonus = hat.stats[stat];
@@ -127,9 +148,9 @@ function scoreContributions(
     if (bonus === undefined || !average) continue;
     const multiplier = stat === "health" ? healthWeight
       : stat === "armor" ? armorWeight
-        : stat === "elemental" ? zoneWeight
+        : stat === "elemental" ? (bonus * elementalUsage) / PERCENTAGE_DIVISOR
         : stat === "speed" ? SPEED_SCORE_WEIGHT : 1;
-    contributions[stat] = (bonus / average) * multiplier;
+    contributions[stat] = stat === "elemental" ? multiplier : (bonus / average) * multiplier;
   }
   return contributions;
 }

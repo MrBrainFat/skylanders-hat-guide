@@ -252,12 +252,12 @@ function Index() {
                         )}
                       </span>
                       <div className="flex-1 px-4 py-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="ui-text min-w-0 flex-1 text-xl">{hat.name}</div>
-                          <span className="hat-card-badges">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="ui-text flex min-w-0 flex-1 items-center gap-2 text-xl">
+                            <span className="truncate">{hat.name}</span>
                             {returningHatNames.has(hat.name) && <span className="returning-hat-marker" role="img" aria-label="Returning from a previous game" title="Returning from a previous game"><span className="returning-hat-glyph" aria-hidden="true">✦</span></span>}
-                            <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span>
-                          </span>
+                          </div>
+                          <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span>
                         </div>
                         <div className="mt-1 flex flex-col gap-1">
                           {Object.keys(hat.stats).length === 0 ? (
