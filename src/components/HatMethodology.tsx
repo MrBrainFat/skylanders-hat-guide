@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { StatIcon } from "@/components/StatIcon";
-import { GAMES, STAT_LABEL } from "@/lib/hats";
+import { STAT_LABEL } from "@/lib/hats";
 import {
-  DIFFICULTY_ARMOR_WEIGHT,
   DIFFICULTY_HEALTH_WEIGHT,
-  armorScoreWeight,
   CRIT_EXPECTED_DAMAGE_PER_POINT,
   HAT_TIER_THRESHOLDS,
   PERCENTAGE_DIVISOR,
+  STANDARD_COMBAT_DAMAGE,
   SPEED_SCORE_WEIGHT,
 } from "@/lib/hatScoring";
 import { STAT_GUIDE, STAT_ORDER } from "@/lib/stats";
@@ -91,36 +90,34 @@ export function HatMethodology() {
         <h2 className="ui-text mt-2 text-center text-2xl">Methodology</h2>
       </div>
       <p className="ui-text mx-auto max-w-3xl text-center text-sm">
-        Hat Score is calculated from each hat&apos;s bonuses, the selected game&apos;s hat averages, and the chosen settings. The game-mechanics comparisons below are separate and do not change the numeric score or tier.
+        Scores use one fixed reference encounter: 1,000 incoming damage and 1,000 outgoing damage before hat bonuses. Health is counted as raw HP; armor and damage bonuses are converted into expected damage prevented or added. Contributions combine with Speed utility, weighted at 0.5 per point.
       </p>
 
       <section aria-labelledby="hat-score-method-heading" className="space-y-3">
         <h2 id="hat-score-method-heading" className="ui-text text-center text-2xl">How Hat Score is calculated</h2>
         <p className="ui-text mx-auto max-w-3xl text-sm">
-          For the selected game, Health, Armor, Critical Hit, and Speed bonuses are compared with that stat&apos;s mean positive hat bonus and multiplied by the listed weight. Elemental Power uses its estimated average damage increase percentage directly. The contributions are added together.
+          The fixed scenario uses 1,000 base damage dealt and 1,000 base damage received. It lets the guide compare a hat&apos;s direct HP gain with its expected damage effects using one consistent reference.
         </p>
         <div className="methodology-table-wrap" role="region" aria-label="Hat Score formula by stat">
           <table className="methodology-table ui-text">
             <thead><tr><th scope="col">Stat</th><th scope="col">Contribution to Hat Score</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Max Health</th><td>(hat&apos;s Health bonus ÷ selected game&apos;s average Health bonus) × difficulty weight</td></tr>
-              <tr><th scope="row">Armor</th><td>(hat&apos;s Armor bonus ÷ selected game&apos;s average Armor bonus) × game-specific Armor relevance weight × Swap Force difficulty weight (Swap Force only)</td></tr>
-              <tr><th scope="row">Critical Hit</th><td>(hat&apos;s Critical Hit bonus ÷ selected game&apos;s average Critical Hit bonus) × 1</td></tr>
-              <tr><th scope="row">Elemental Power</th><td>hat&apos;s Elemental Power bonus × (matching-zone use % ÷ {PERCENTAGE_DIVISOR}) = average damage increase %</td></tr>
-              <tr><th scope="row">Speed</th><td>(hat&apos;s Speed bonus ÷ selected game&apos;s average Speed bonus) × {SPEED_SCORE_WEIGHT}</td></tr>
+              <tr><th scope="row">Max Health</th><td>hat&apos;s Health bonus × {DIFFICULTY_HEALTH_WEIGHT.medium} = HP value</td></tr>
+              <tr><th scope="row">Armor</th><td>Spyro&apos;s Adventure/Giants: {STANDARD_COMBAT_DAMAGE} × Armor bonus ÷ 300; Trap Team: {STANDARD_COMBAT_DAMAGE} × Armor bonus ÷ 600. Swap Force Armor is shown as a raw bonus but not scored: its per-point conversion is unverified.</td></tr>
+              <tr><th scope="row">Critical Hit</th><td>{STANDARD_COMBAT_DAMAGE} × Critical Hit bonus × {CRIT_EXPECTED_DAMAGE_PER_POINT} = expected damage added</td></tr>
+              <tr><th scope="row">Elemental Power</th><td>{STANDARD_COMBAT_DAMAGE} × (Elemental Power bonus ÷ {PERCENTAGE_DIVISOR}) × (matching-zone use % ÷ {PERCENTAGE_DIVISOR}) = expected damage added</td></tr>
+              <tr><th scope="row">Speed</th><td>hat&apos;s Speed bonus × {SPEED_SCORE_WEIGHT} = Speed utility points</td></tr>
             </tbody>
           </table>
         </div>
         <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm">
-          <li><strong>Total:</strong> add all stat contributions; a missing bonus contributes zero. The score is linear and is never rescaled against the best or worst hat.</li>
-          <li><strong>Game-specific reference averages:</strong> the scoring method recalculates each stat&apos;s average using only hats in the selected game that have a positive bonus for that stat. This customizes the score baseline to the game you choose.</li>
+          <li><strong>Total:</strong> add the expected HP, damage prevented, damage added, and Speed utility points. The model is a fixed reference encounter, not a prediction for every Skylander or level.</li>
           <li><strong>Max Health difficulty weights:</strong> {Object.entries(DIFFICULTY_HEALTH_WEIGHT).map(([difficulty, weight]) => (difficulty === "default" ? "No selectable difficulty" : difficulty === "medium" ? "Normal" : difficulty[0]!.toUpperCase() + difficulty.slice(1)) + " " + weight + "×").join(" · ")}.</li>
-          <li><strong>Armor and Critical Hit relevance:</strong> an average Critical Hit bonus is the 1× reference. Critical Hit&apos;s expected damage gain is 0.1% per point (5 points add 1 percentage point chance to deal 50% extra damage). For games with a documented Armor conversion, Armor&apos;s weight is (average Armor × damage prevented per Armor point) ÷ (average Critical Hit × {CRIT_EXPECTED_DAMAGE_PER_POINT}): {GAMES.filter((game) => game.id !== "swap").map((game) => `${game.title} ${armorScoreWeight(game).toFixed(2)}×`).join(" · ")}. Swap Force confirms Armor reduces damage but has no published per-point conversion, so it uses the neutral 1× reference before its difficulty weight.</li>
-          <li><strong>Swap Force Armor difficulty weights:</strong> {Object.entries(DIFFICULTY_ARMOR_WEIGHT).map(([difficulty, weight]) => (difficulty === "default" ? "No selectable difficulty" : difficulty === "medium" ? "Normal" : difficulty[0]!.toUpperCase() + difficulty.slice(1)) + " " + weight + "×").join(" · ")}. These are a scoring assumption for Armor&apos;s rising value as incoming damage rises, not a published formula for the game&apos;s Armor stat.</li>
-          <li><strong>Elemental Power:</strong> each point adds 1% damage while in a matching zone, so its average damage increase is the hat&apos;s Elemental Power bonus × matching-zone usage fraction. For example, +10 Elemental Power at 8% usage adds 0.8% average damage; at 100% usage it adds 10%. This percentage is added directly as that stat&apos;s score contribution. Solo is 8.3% in Spyro&apos;s Adventure, Giants, and Swap Force, and 6.7% in Trap Team.</li>
-          <li><strong>Speed:</strong> Speed&apos;s effects on movement and abilities depend on the Skylander and situation, and there is no published point-to-outcome formula. Its contribution is discounted to 0.5× because movement utility is more situational than direct combat bonuses; this is a scoring choice, not an in-game conversion.</li>
-          <li><strong>Model boundary:</strong> this Armor-to-Crit comparison treats the same percentage of incoming damage prevented and outgoing damage added as equally valuable. Armor&apos;s game mechanic itself is not difficulty-scaled, so there is no Armor difficulty multiplier.</li>
-          <li><strong>Fixed tiers:</strong> {HAT_TIER_THRESHOLDS.map(({ tier, minimum }, index) => { const upperBound = HAT_TIER_THRESHOLDS[index - 1]?.minimum; return tier + " " + (upperBound === undefined ? "≥ " + minimum : minimum + " to < " + upperBound); }).join(" · ")}. These cutoffs stay the same for every hat and setting.</li>
+          <li><strong>Critical Hit:</strong> every 5 points add a 1 percentage-point chance to deal 1.5× damage, or 0.1% expected damage per point. In the {STANDARD_COMBAT_DAMAGE}-damage scenario, each point adds {STANDARD_COMBAT_DAMAGE * CRIT_EXPECTED_DAMAGE_PER_POINT} expected damage.</li>
+          <li><strong>Armor:</strong> Spyro&apos;s Adventure and Giants use a community-measured conversion of 3 points per 1% full-hit deflection; Trap Team&apos;s Prima guide specifies 6 points per 1%. Expected prevented damage applies the resulting chance to {STANDARD_COMBAT_DAMAGE} incoming scenario damage. Swap Force changes Armor to per-hit damage reduction, but the available guide gives no per-point conversion, so those hats have no complete numeric grade until the rate is verified.</li>
+          <li><strong>Elemental Power:</strong> each point adds 1% damage in a matching zone. Expected damage is {STANDARD_COMBAT_DAMAGE} × (Elemental Power ÷ 100) × matching-zone use fraction. For example, +10 at 8% use adds 8 damage in this scenario; +2 at 8.3% use adds 1.66.</li>
+          <li><strong>Speed:</strong> the hat&apos;s raw Speed bonus × {SPEED_SCORE_WEIGHT}. This is a scoring weight for movement utility, not an in-game damage or distance conversion.</li>
+          <li><strong>Fixed tiers:</strong> {HAT_TIER_THRESHOLDS.map(({ tier, minimum }, index) => { const upperBound = HAT_TIER_THRESHOLDS[index - 1]?.minimum; return tier + " " + (upperBound === undefined ? "≥ " + minimum : minimum + " to < " + upperBound); }).join(" · ")} encounter-value points. These are fixed display bands, not in-game grades.</li>
         </ul>
       </section>
 
@@ -135,9 +132,9 @@ export function HatMethodology() {
           <table className="methodology-table ui-text">
             <thead><tr><th scope="col">Games</th><th scope="col">Definitive rule</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Spyro&apos;s Adventure &amp; Giants</th><td><ul className="list-disc space-y-1 pl-5"><li>Armor wins on expected damage when <strong>D × A ÷ 300 &gt; H</strong>; otherwise Health wins.</li><li>Each 3 Armor adds about a 1% chance to block an entire hit.</li><li>Health wins when its fixed bonus is needed to survive a particular hit.</li></ul></td></tr>
-              <tr><th scope="row">Trap Team</th><td><ul className="list-disc space-y-1 pl-5"><li>Armor wins on expected damage when <strong>D × A ÷ 600 &gt; H</strong>; otherwise Health wins.</li><li>Each 6 Armor adds a 1% chance to block all damage from a hit.</li><li>Health wins when its fixed bonus is needed to survive a particular hit.</li></ul></td></tr>
-              <tr><th scope="row">Swap Force</th><td><ul className="list-disc space-y-1 pl-5"><li>Armor wins when its percentage reduction prevents more than <strong>H</strong> total Health during the encounter; Health wins below that point.</li><li>Higher difficulty increases incoming damage, which pushes the result toward Armor.</li><li>Health wins if its fixed bonus prevents a knockout.</li></ul></td></tr>
+              <tr><th scope="row">Spyro&apos;s Adventure &amp; Giants</th><td><ul className="list-disc space-y-1 pl-5"><li>Expected Armor value is <strong>D × A ÷ 300</strong>.</li><li>Each 3 Armor points add 1 percentage point chance to deflect a full hit.</li><li>Health remains a direct fixed HP increase and can prevent a knockout.</li></ul></td></tr>
+              <tr><th scope="row">Trap Team</th><td><ul className="list-disc space-y-1 pl-5"><li>Expected Armor value is <strong>D × A ÷ 600</strong>.</li><li>Each 6 Armor points add 1 percentage point chance to deflect a full hit.</li><li>Health remains a direct fixed HP increase and can prevent a knockout.</li></ul></td></tr>
+              <tr><th scope="row">Swap Force</th><td><ul className="list-disc space-y-1 pl-5"><li>Armor reduces damage per hit, but its per-point reduction has not been verified.</li><li>Hat Armor is displayed as a raw stat bonus and omitted from the numeric grade.</li><li>Health remains a direct fixed HP increase and can prevent a knockout.</li></ul></td></tr>
             </tbody>
           </table>
         </div>
@@ -168,7 +165,7 @@ export function HatMethodology() {
 
       <section aria-label="Gameplay context" className="space-y-3">
         <h2 className="ui-text text-center text-lg">Adjust for your run</h2>
-        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm"><li>Difficulty weights are scoring assumptions and do not change the games&apos; underlying stat mechanics. Only Swap Force Armor uses the difficulty weights listed above.</li><li>Judge each Skylander separately. A larger roster helps with rotation.</li><li>Same-element collections can boost Elemental Power in Spyro&apos;s Adventure, Giants, and Trap Team.</li></ul>
+        <ul className="ui-text mx-auto max-w-3xl list-disc space-y-1 pl-5 text-sm"><li>Health is weighted 1× at every difficulty.</li><li>Judge each Skylander separately. A larger roster helps with rotation.</li><li>Same-element collections can boost Elemental Power in Spyro&apos;s Adventure, Giants, and Trap Team.</li></ul>
       </section>
 
       <footer className="ui-text flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/30 px-1 pt-3 text-xs opacity-80">

@@ -126,6 +126,9 @@ function Index() {
           }
 
           if (activeSortStat === "hatScore") {
+            const aComplete = hatScoreResults.get(a.hat.name)?.scoreComplete ?? true;
+            const bComplete = hatScoreResults.get(b.hat.name)?.scoreComplete ?? true;
+            if (aComplete !== bComplete) return aComplete ? -1 : 1;
             const aValue = hatScores.get(a.hat.name) ?? 0;
             const bValue = hatScores.get(b.hat.name) ?? 0;
             const difference = sortDirection === "desc" ? bValue - aValue : aValue - bValue;
@@ -257,7 +260,7 @@ function Index() {
                             <span className="truncate">{hat.name}</span>
                             {returningHatNames.has(hat.name) && <span className="returning-hat-marker" role="img" aria-label="Returning from a previous game" title="Returning from a previous game"><span className="returning-hat-glyph" aria-hidden="true">✦</span></span>}
                           </div>
-                          <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span>
+                          {result.tier ? <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span> : <span className="hat-tier-badge" aria-label="Grade unavailable until Swap Force Armor is quantified">—</span>}
                         </div>
                         <div className="mt-1 flex flex-col gap-1">
                           {Object.keys(hat.stats).length === 0 ? (

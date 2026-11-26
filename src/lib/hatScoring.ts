@@ -59,42 +59,28 @@ export const DIFFICULTY_HEALTH_WEIGHT: Record<HatDifficulty, number> = {
 };
 
 export const PERCENTAGE_DIVISOR = 100;
-export const DIFFICULTY_ARMOR_WEIGHT: Record<HatDifficulty, number> = {
-  default: 1,
-  easy: 0.75,
-  medium: 1,
-  hard: 1.25,
-  nightmare: 1.5,
-};
+// A fixed encounter makes HP and damage contributions comparable: each hat is
+// evaluated against 1,000 incoming and 1,000 outgoing base damage.
+export const STANDARD_COMBAT_DAMAGE = 1_000;
 export const SPEED_SCORE_WEIGHT = 0.5;
 
-// Expected effect per point, measured as a fraction of the relevant damage total.
-// SSA/Giants: ~1% more full-hit blocks per 3 Armor (community-measured estimate).
-// Trap Team: 1% more full-hit blocks per 6 Armor (Prima guide).
-// Swap Force's sources confirm damage reduction but do not give a per-point rate.
+// Chance of fully deflecting a hit per Armor point in the games that publish a
+// conversion. Swap Force changes Armor to damage reduction but publishes no
+// point-to-reduction conversion, so its Armor remains visible but unscored.
 const ARMOR_DAMAGE_PREVENTED_PER_POINT: Partial<Record<string, number>> = {
   ssa: 1 / 300,
   giants: 1 / 300,
   trap: 1 / 600,
 };
-// +5 Crit = +1 percentage point chance at 1.5x damage, or +0.1% expected damage.
+// +5 Critical Hit adds a 1% chance to deal 1.5x damage: 0.1% expected damage
+// per point, applied to the scenario's 1,000 outgoing damage.
 export const CRIT_EXPECTED_DAMAGE_PER_POINT = 0.001;
 
-export function armorScoreWeight(game: Game, averages = averageHatBonuses(game)) {
-  const armorEffect = ARMOR_DAMAGE_PREVENTED_PER_POINT[game.id];
-  const averageArmor = averages.armor;
-  const averageCrit = averages.crit;
-  // Where a game-specific Armor rate is unpublished, retain an explicit neutral
-  // baseline rather than substituting an unsupported damage formula.
-  if (!armorEffect || !averageArmor || !averageCrit) return 1;
-  return (averageArmor * armorEffect) / (averageCrit * CRIT_EXPECTED_DAMAGE_PER_POINT);
-}
-
 export const HAT_TIER_THRESHOLDS = [
-  { tier: "S", minimum: 4 },
-  { tier: "A", minimum: 3 },
-  { tier: "B", minimum: 2 },
-  { tier: "C", minimum: 1 },
+  { tier: "S", minimum: 100 },
+  { tier: "A", minimum: 75 },
+  { tier: "B", minimum: 50 },
+  { tier: "C", minimum: 25 },
   { tier: "D", minimum: 0 },
 ] as const;
 
@@ -111,46 +97,41 @@ export function findHatInGame(game: Game, hatName: string): Hat | undefined {
   return game.hats.find((hat) => aliases.has(normalizeHatName(hat.name)));
 }
 
-export function averageHatBonuses(game: Game): Partial<Record<Stat, number>> {
-  const averages: Partial<Record<Stat, number>> = {};
-  for (const stat of STAT_ORDER) {
-    const values = game.hats.flatMap((hat) => {
-      const value = hat.stats[stat];
-      return value !== undefined && value > 0 ? [value] : [];
-    });
-    if (values.length) averages[stat] = values.reduce((sum, value) => sum + value, 0) / values.length;
-  }
-  return averages;
-}
-
 export function scoreHat(hat: Hat, game: Game, difficulty: HatDifficulty, elementalUsage: ElementalUsage) {
-  const averages = averageHatBonuses(game);
-  const contributions = scoreContributions(hat, game, averages, difficulty, elementalUsage);
+  const contributions = scoreContributions(hat, game, difficulty, elementalUsage);
   const score = Object.values(contributions).reduce((sum, value) => sum + (value ?? 0), 0);
-  const tier = HAT_TIER_THRESHOLDS.find(({ minimum }) => score >= minimum)?.tier ?? "D";
-  return { score, contributions, averages, tier };
+  const scoreComplete = game.id !== "swap" || hat.stats.armor === undefined;
+  const tier = scoreComplete ? (HAT_TIER_THRESHOLDS.find(({ minimum }) => score >= minimum)?.tier ?? "D") : null;
+  return { score, contributions, tier, scoreComplete };
 }
 
 function scoreContributions(
   hat: Hat,
   game: Game,
-  averages: Partial<Record<Stat, number>>,
   difficulty: HatDifficulty,
   elementalUsage: ElementalUsage,
 ) {
-  const healthWeight = DIFFICULTY_HEALTH_WEIGHT[difficulty];
-  const armorWeight = armorScoreWeight(game, averages)
-    * (game.id === "swap" ? DIFFICULTY_ARMOR_WEIGHT[difficulty] : 1);
   const contributions: Partial<Record<Stat, number>> = {};
   for (const stat of STAT_ORDER) {
     const bonus = hat.stats[stat];
-    const average = averages[stat];
-    if (bonus === undefined || !average) continue;
-    const multiplier = stat === "health" ? healthWeight
-      : stat === "armor" ? armorWeight
-        : stat === "elemental" ? (bonus * elementalUsage) / PERCENTAGE_DIVISOR
-        : stat === "speed" ? SPEED_SCORE_WEIGHT : 1;
-    contributions[stat] = stat === "elemental" ? multiplier : (bonus / average) * multiplier;
+    if (bonus === undefined) continue;
+    if (stat === "health") contributions[stat] = bonus * DIFFICULTY_HEALTH_WEIGHT[difficulty];
+    else if (stat === "armor") {
+      const armorDamagePrevented = ARMOR_DAMAGE_PREVENTED_PER_POINT[game.id];
+      if (armorDamagePrevented !== undefined) {
+        contributions[stat] = STANDARD_COMBAT_DAMAGE * bonus * armorDamagePrevented;
+      }
+      // Swap Force Armor has no verified point conversion; omit it instead of
+      // inventing a damage value. scoreComplete tells the UI not to show a tier.
+    } else if (stat === "crit") {
+      contributions[stat] = STANDARD_COMBAT_DAMAGE * bonus * CRIT_EXPECTED_DAMAGE_PER_POINT;
+    } else if (stat === "elemental") {
+      contributions[stat] = STANDARD_COMBAT_DAMAGE
+        * (bonus / PERCENTAGE_DIVISOR)
+        * (elementalUsage / PERCENTAGE_DIVISOR);
+    } else if (stat === "speed") {
+      contributions[stat] = bonus * SPEED_SCORE_WEIGHT;
+    }
   }
   return contributions;
 }

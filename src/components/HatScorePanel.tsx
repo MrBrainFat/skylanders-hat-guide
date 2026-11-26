@@ -93,7 +93,7 @@ export function HatScorePanel({ hatName }: HatScorePanelProps) {
       <div className="hat-score-content">
         <h2 id="hat-score-heading" className="ui-text text-2xl">Hat value &amp; tier</h2>
         <p className="ui-text text-sm">
-          Each bonus is evaluated against the selected game&apos;s hat averages. Elemental Power contributes its expected average damage increase; Armor and Critical Hit are compared using expected combat effects. Contributions add into the raw score.
+          Scenario value uses 1,000 incoming and 1,000 outgoing base damage. It adds raw HP, expected damage prevented or added, and Speed utility points.
         </p>
 
         <div className="hat-score-controls">
@@ -130,9 +130,9 @@ export function HatScorePanel({ hatName }: HatScorePanelProps) {
             <div className="hat-score-result" aria-live="polite">
               <div>
                 <span className="ui-text block text-sm">{selectedHat.name} · {game.title}</span>
-                <span className="ui-text block text-xs opacity-80">Raw score: {result.score.toFixed(2)} score points</span>
+                <span className="ui-text block text-xs opacity-80">{result.scoreComplete ? "Scenario value" : "Known scenario value (Armor not quantified)"}: {result.score.toFixed(2)} encounter-value points</span>
               </div>
-              <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span>
+              {result.tier ? <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span> : <span className="hat-tier-badge" aria-label="Grade unavailable until Swap Force Armor is quantified">—</span>}
             </div>
 
             <div>
@@ -141,18 +141,24 @@ export function HatScorePanel({ hatName }: HatScorePanelProps) {
                 {SCORE_STAT_ORDER.map((stat) => {
                   const value = selectedHat.stats[stat];
                   const contribution = result.contributions[stat];
-                  if (value === undefined || contribution === undefined) return null;
+                  if (value === undefined) return null;
+                  const unquantifiedSwapArmor = stat === "armor" && game.id === "swap" && contribution === undefined;
+                  if (contribution === undefined && !unquantifiedSwapArmor) return null;
+                  const unit = stat === "health" ? "HP"
+                    : stat === "armor" ? "damage prevented"
+                      : stat === "speed" ? "Speed utility points"
+                        : "damage added";
                   return (
                     <li key={stat} className="ui-text">
                       <span>{STAT_LABEL[stat]}: <strong className="text-gold">+{value}</strong></span>
-                      <span>{stat === "elemental" ? `${contribution.toFixed(2)}% average damage` : `${contribution.toFixed(2)} score points`}</span>
+                      <span>{unquantifiedSwapArmor ? "Not included: no verified point conversion" : `${contribution!.toFixed(2)} ${unit}`}</span>
                     </li>
                   );
                 })}
               </ul>
             </div>
             <p className="ui-text text-xs opacity-80">
-              Fixed, non-relative tiers: {HAT_TIER_THRESHOLDS.map(({ tier, minimum }, index) => `${tier} ≥ ${minimum}${index < HAT_TIER_THRESHOLDS.length - 1 ? "" : " score points"}`).join(" · ")}. These cutoffs stay the same regardless of the hat collection or settings.
+              Fixed encounter-value bands: {HAT_TIER_THRESHOLDS.map(({ tier, minimum }, index) => `${tier} ≥ ${minimum}${index < HAT_TIER_THRESHOLDS.length - 1 ? "" : " points"}`).join(" · ")}. These are display grades, not in-game ratings.
             </p>
           </>
         ) : (
