@@ -48,18 +48,12 @@ function HomePage() {
           </Link>
         </div>
 
-        <section className="grid gap-5 md:grid-cols-2" aria-label="Feedback and website updates">
+        <section className="grid gap-5" aria-label="Feedback">
           <article className="skystone-card methodology-card home-info-card">
             <div className="w-full px-5 py-5">
               <h2 className="ui-text text-xl">Send feedback</h2>
               <p className="ui-text mt-2">Found an error or have an idea? Share it with the project.</p>
               <a href="https://github.com/MrBrainFat/skylanders-hat-guide/issues/new?labels=feedback&title=Website%20feedback" target="_blank" rel="noreferrer" className="site-button ui-text mt-4 flex w-full items-center justify-center rounded-lg px-4 text-center">Submit feedback</a>
-            </div>
-          </article>
-          <article className="skystone-card methodology-card home-info-card">
-            <div className="w-full px-5 py-5 text-center">
-              <h2 className="ui-text text-xl">Version 1.0.0</h2>
-              <p className="ui-text mx-auto mt-2 max-w-md">Initial launch of a fan-made Skylanders guide, bringing hat bonuses, locations, stats, and scoring together.</p>
             </div>
           </article>
         </section>

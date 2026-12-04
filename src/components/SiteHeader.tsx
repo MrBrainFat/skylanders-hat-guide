@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { ArrowLeftRight, Search } from "lucide-react";
 import { GAMES, STAT_LABEL } from "@/lib/hats";
 import { STAT_ORDER } from "@/lib/stats";
 import { StatIcon } from "@/components/StatIcon";
@@ -147,12 +147,20 @@ export function SiteHeader() {
             key={section.id}
             to="/guide"
             search={{ game: section.id }}
-            className={`site-button ui-text relative inline-flex w-52 shrink-0 items-center justify-center rounded-lg px-2 py-1.5 ${section.id === "methodology" ? "methodology-tab" : "game-tab"} ${activeSection === section.id ? "is-selected" : ""}`}
+            className={`site-button ui-text relative inline-flex w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 ${section.id === "methodology" ? "methodology-tab" : "game-tab"} ${activeSection === section.id ? "is-selected" : ""}`}
           >
-            <img src={`/images/runes/${section.rune.toLowerCase()}.png?v=2`} alt="" className={`site-rune site-rune-${section.rune.toLowerCase()} absolute left-1.5 h-7 w-7 object-contain`} />
-            <span className="absolute inset-x-0 translate-x-2 whitespace-nowrap text-center text-base leading-9">{section.title}</span>
+            <img src={`/images/runes/${section.rune.toLowerCase()}.png?v=2`} alt="" className={`site-rune site-rune-${section.rune.toLowerCase()} h-6 w-6 shrink-0 object-contain`} />
+            <span className="whitespace-nowrap text-center text-base leading-7">{section.title}</span>
           </Link>
         ))}
+        <Link
+          to="/guide"
+          search={{ game: "compare" }}
+          className={`site-button ui-text inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 ${activeSection === "compare" ? "is-selected" : ""}`}
+        >
+          <ArrowLeftRight aria-hidden="true" className="h-5 w-5" />
+          <span className="whitespace-nowrap text-center text-base leading-7">Compare hats</span>
+        </Link>
       </nav>
     </header>
   );

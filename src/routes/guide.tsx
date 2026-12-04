@@ -6,6 +6,7 @@ import { STAT_ORDER } from "@/lib/stats";
 import { StatIcon } from "@/components/StatIcon";
 import { ElementalUsageControl } from "@/components/ElementalUsageControl";
 import { HatMethodology } from "@/components/HatMethodology";
+import { HatComparison } from "@/components/HatComparison";
 import { DIFFICULTY_OPTIONS, elementalUsageMinimum, formatElementalUsage, parseElementalUsage, scoreHat, type ElementalUsage, type HatDifficulty } from "@/lib/hatScoring";
 
 export const Route = createFileRoute("/guide")({
@@ -39,7 +40,7 @@ function Index() {
   const [hatQuery, setHatQuery] = useState("");
   const [sortStat, setSortStat] = useState<Stat | "default" | "hatScore">("default");
   const [sortDirection, setSortDirection] = useState<"desc" | "asc">("asc");
-  const initialGameId = initialTab === "methodology" ? "ssa" : initialTab;
+  const initialGameId = GAMES.some((entry) => entry.id === initialTab) ? initialTab : "ssa";
   const [scoreSettings, setScoreSettings] = useState({ gameId: initialGameId, difficulty: "medium" as HatDifficulty, elementalUsage: elementalUsageMinimum(initialGameId) as ElementalUsage });
   useEffect(() => {
     setTab(initialTab);
@@ -126,9 +127,6 @@ function Index() {
           }
 
           if (activeSortStat === "hatScore") {
-            const aComplete = hatScoreResults.get(a.hat.name)?.scoreComplete ?? true;
-            const bComplete = hatScoreResults.get(b.hat.name)?.scoreComplete ?? true;
-            if (aComplete !== bComplete) return aComplete ? -1 : 1;
             const aValue = hatScores.get(a.hat.name) ?? 0;
             const bValue = hatScores.get(b.hat.name) ?? 0;
             const difference = sortDirection === "desc" ? bValue - aValue : aValue - bValue;
@@ -149,6 +147,10 @@ function Index() {
   const filteredHats = sortedHats.filter((hat) =>
     normalizedQueries.length === 0 || normalizedQueries.some((query) => hat.name.toLowerCase().includes(query)),
   );
+
+  if (tab === "compare") {
+    return <div className="sky-bg min-h-screen"><HatComparison /></div>;
+  }
 
   return (
     <div className="sky-bg min-h-screen pb-16">
@@ -260,7 +262,7 @@ function Index() {
                             <span className="truncate">{hat.name}</span>
                             {returningHatNames.has(hat.name) && <span className="returning-hat-marker" role="img" aria-label="Returning from a previous game" title="Returning from a previous game"><span className="returning-hat-glyph" aria-hidden="true">✦</span></span>}
                           </div>
-                          {result.tier ? <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span> : <span className="hat-tier-badge" aria-label="Grade unavailable until Swap Force Armor is quantified">—</span>}
+                          <span className={`hat-tier-badge tier-${result.tier.toLowerCase()}`} aria-label={`${result.tier} tier`}>{result.tier}</span>
                         </div>
                         <div className="mt-1 flex flex-col gap-1">
                           {Object.keys(hat.stats).length === 0 ? (
