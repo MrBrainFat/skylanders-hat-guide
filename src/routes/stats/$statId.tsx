@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { StatIcon } from "@/components/StatIcon";
 import { STAT_LABEL, type Stat } from "@/lib/hats";
+import { capitalizeLongWords } from "@/lib/headingText";
 import { STAT_GUIDE } from "@/lib/stats";
 
 export const Route = createFileRoute("/stats/$statId")({
@@ -41,7 +42,7 @@ function StatDetail() {
               <StatIcon stat={statId as Stat} className="h-12 w-12" />
             </span>
             <div className="flex-1 px-5 py-4">
-              <h1 className="ui-text text-2xl">{STAT_LABEL[statId as Stat]}</h1>
+              <h1 className="ui-text text-2xl">{capitalizeLongWords(STAT_LABEL[statId as Stat])}</h1>
               <p className="ui-text mt-2 text-lg">{stat.explanation}</p>
               <ul className="mt-4 list-disc space-y-2 pl-5">
                 {stat.facts.map((fact) => (

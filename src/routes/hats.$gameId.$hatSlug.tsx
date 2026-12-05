@@ -3,7 +3,9 @@ import { useEffect } from "react";
 import { StatIcon } from "@/components/StatIcon";
 import { HatScorePanel } from "@/components/HatScorePanel";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
+import type { HatDifficulty } from "@/lib/hatScoring";
 import { recordHatView } from "@/lib/hatViews";
+import { capitalizeLongWords } from "@/lib/headingText";
 
 function hatSlug(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -165,6 +167,22 @@ const HAT_LOCATIONS = Object.fromEntries(
 );
 
 export const Route = createFileRoute("/hats/$gameId/$hatSlug")({
+  validateSearch: (search: Record<string, unknown>) => {
+    const rawUsage = search.elementalUsage;
+    const usage = typeof rawUsage === "number" ? rawUsage : typeof rawUsage === "string" ? Number(rawUsage) : Number.NaN;
+    const scoreGameId = typeof search.scoreGameId === "string" && GAMES.some((game) => game.id === search.scoreGameId)
+      ? search.scoreGameId
+      : undefined;
+    const difficulty = ["default", "easy", "medium", "hard", "nightmare"].includes(String(search.difficulty))
+      ? search.difficulty as HatDifficulty
+      : undefined;
+    return {
+      scoreGameId,
+      difficulty,
+      elementalUsage: Number.isFinite(usage) ? usage : undefined,
+      returnToHome: search.returnToHome === true,
+    };
+  },
   head: ({ params }) => {
     const game = GAMES.find((entry) => entry.id === params.gameId);
     const hat = game?.hats.find((entry) => hatSlug(entry.name) === params.hatSlug);
@@ -180,6 +198,7 @@ export const Route = createFileRoute("/hats/$gameId/$hatSlug")({
 
 function HatDetail() {
   const { gameId, hatSlug: selectedHatSlug } = Route.useParams();
+  const { scoreGameId, difficulty, elementalUsage, returnToHome } = Route.useSearch();
   const game = GAMES.find((entry) => entry.id === gameId);
   const hat = game?.hats.find((entry) => hatSlug(entry.name) === selectedHatSlug);
   useEffect(() => {
@@ -238,9 +257,9 @@ function HatDetail() {
             </span>
             <div className="flex-1 px-5 py-4">
               <p className="ui-text text-sm">{originalGame.title}</p>
-              <h1 className="ui-text text-3xl">{hat.name}</h1>
+              <h1 className="ui-text text-3xl">{capitalizeLongWords(hat.name)}</h1>
 
-              <h2 className="ui-text mt-5 text-xl">Where to find it</h2>
+              <h2 className="ui-text mt-5 text-xl">{capitalizeLongWords("Where to find it")}</h2>
               {hatLocations.length > 0 ? (
                 <ul className="ui-text mt-2 flex flex-col gap-1 text-base">
                   {hatLocations.map(({ game: locationGame, location }) => (
@@ -278,10 +297,12 @@ function HatDetail() {
             </div>
           </article>
 
-          <HatScorePanel key={normalizeHatName(hat.name)} hatName={hat.name} />
+          <HatScorePanel key={normalizeHatName(hat.name)} hatName={hat.name} initialGameId={scoreGameId} initialDifficulty={difficulty} initialElementalUsage={elementalUsage} />
 
           <div className="flex justify-center">
-            <Link to="/guide" search={{ game: game.id }} className="site-button ui-text inline-flex items-center justify-center rounded-lg px-5 text-lg"><span>Back</span></Link>
+            {returnToHome
+              ? <Link to="/" className="site-button ui-text inline-flex items-center justify-center rounded-lg px-5 text-lg"><span>Back</span></Link>
+              : <Link to="/guide" search={{ game: game.id }} className="site-button ui-text inline-flex items-center justify-center rounded-lg px-5 text-lg"><span>Back</span></Link>}
           </div>
         </main>
       </div>

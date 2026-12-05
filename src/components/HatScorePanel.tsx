@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
 import { ElementalUsageControl } from "@/components/ElementalUsageControl";
+import { capitalizeLongWords } from "@/lib/headingText";
 import {
   DIFFICULTY_HEALTH_WEIGHT,
   DIFFICULTY_OPTIONS,
@@ -15,9 +16,11 @@ import {
   type HatDifficulty,
 } from "@/lib/hatScoring";
 
-type HatScorePanelProps = { hatName: string };
+type HatScorePanelProps = { hatName: string; initialGameId?: string; initialDifficulty?: HatDifficulty; initialElementalUsage?: number };
 type ScoreSettings = { gameId: string; difficulty: HatDifficulty; elementalUsage: ElementalUsage };
-const SETTINGS_KEY = "skylanders-hat-score-settings-v1";
+const SETTINGS_KEY = "skylanders-hat-detail-score-settings-v1";
+const BROWSER_SETTINGS_KEY = "skylanders-hat-browser-score-settings-v1";
+const LEGACY_SETTINGS_KEY = "skylanders-hat-score-settings-v1";
 const SSA_DIFFICULTY_OPTIONS = DIFFICULTY_OPTIONS["ssa"]!;
 
 function getDifficultyOptions(gameId: string) {
@@ -28,9 +31,9 @@ function isDifficulty(value: unknown): value is HatDifficulty {
   return ["default", "easy", "medium", "hard", "nightmare"].includes(String(value));
 }
 
-export function HatScorePanel({ hatName }: HatScorePanelProps) {
+export function HatScorePanel({ hatName, initialGameId, initialDifficulty, initialElementalUsage }: HatScorePanelProps) {
   const availableGames = useMemo(() => GAMES.filter((game) => findHatInGame(game, hatName)), [hatName]);
-  const initialGame = availableGames[0] ?? GAMES[0]!;
+  const initialGame = availableGames.find((game) => game.id === initialGameId) ?? availableGames[0] ?? GAMES[0]!;
   const [settings, setSettings] = useState<ScoreSettings>({ gameId: initialGame.id, difficulty: initialGame.id === "ssa" ? "default" : "medium", elementalUsage: elementalUsageMinimum(initialGame.id) });
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const commitElementalUsage = useCallback((elementalUsage: number) => {
@@ -39,23 +42,26 @@ export function HatScorePanel({ hatName }: HatScorePanelProps) {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(SETTINGS_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<ScoreSettings>;
-        const game = initialGame;
-        const allowedDifficulty = getDifficultyOptions(game.id).some((option) => option.value === parsed.difficulty);
-        const elementalUsage = parseElementalUsage(parsed.elementalUsage, game.id) ?? elementalUsageMinimum(game.id);
-        setSettings({
-          gameId: game.id,
-          difficulty: allowedDifficulty && isDifficulty(parsed.difficulty) ? parsed.difficulty : game.id === "ssa" ? "default" : "medium",
-          elementalUsage,
-        });
-      }
+      const saved = window.localStorage.getItem(SETTINGS_KEY)
+        ?? window.localStorage.getItem(BROWSER_SETTINGS_KEY)
+        ?? window.localStorage.getItem(LEGACY_SETTINGS_KEY);
+      const parsed = saved ? JSON.parse(saved) as Partial<ScoreSettings> : {};
+      const game = initialGame;
+      const preferredDifficulty = initialDifficulty ?? parsed.difficulty;
+      const allowedDifficulty = getDifficultyOptions(game.id).some((option) => option.value === preferredDifficulty);
+      const elementalUsage = parseElementalUsage(initialElementalUsage, game.id)
+        ?? parseElementalUsage(parsed.elementalUsage, game.id)
+        ?? elementalUsageMinimum(game.id);
+      setSettings({
+        gameId: game.id,
+        difficulty: allowedDifficulty && isDifficulty(preferredDifficulty) ? preferredDifficulty : game.id === "ssa" ? "default" : "medium",
+        elementalUsage,
+      });
     } catch {
       // Ignore malformed local settings and use the page's game as the default.
     }
     setSettingsLoaded(true);
-  }, [availableGames, initialGame]);
+  }, [availableGames, initialGame, initialDifficulty, initialElementalUsage]);
 
   useEffect(() => {
     if (!settingsLoaded) return;
@@ -91,7 +97,7 @@ export function HatScorePanel({ hatName }: HatScorePanelProps) {
   return (
     <section className="skystone-card stats-card hat-score-panel" aria-labelledby="hat-score-heading">
       <div className="hat-score-content">
-        <h2 id="hat-score-heading" className="ui-text text-2xl">Hat value &amp; tier</h2>
+        <h2 id="hat-score-heading" className="ui-text text-2xl">{capitalizeLongWords("Hat value & tier")}</h2>
         <p className="ui-text text-sm">
           Relative score compares each bonus with the average positive bonus on hats in the selected game. Elemental Power and Armor are weighted by their expected damage effect where the game mechanics are documented.
         </p>
@@ -136,7 +142,7 @@ export function HatScorePanel({ hatName }: HatScorePanelProps) {
             </div>
 
             <div>
-              <h3 className="ui-text mb-2 text-lg">What this hat contributes</h3>
+              <h3 className="ui-text mb-2 text-lg">{capitalizeLongWords("What this hat contributes")}</h3>
               <ul className="hat-score-breakdown">
                 {SCORE_STAT_ORDER.map((stat) => {
                   const value = selectedHat.stats[stat];

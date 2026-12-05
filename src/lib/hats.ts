@@ -886,7 +886,7 @@ export const GAMES: Game[] = [
    },
    {
     "name": "Silver Top Hat",
-    "image": "/images/hats/bronze-top-hat.png",
+    "image": "/images/hats/top-hat.png",
     "stats": {
      "speed": 3,
      "armor": 7,
@@ -1875,7 +1875,7 @@ export const GAMES: Game[] = [
    },
    {
     "name": "Silver Top Hat",
-    "image": "/images/hats/bronze-top-hat.png",
+    "image": "/images/hats/top-hat.png",
     "stats": {
      "health": 3,
      "armor": 7

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { StatIcon } from "@/components/StatIcon";
+import { capitalizeLongWords } from "@/lib/headingText";
 import { GAMES, STAT_LABEL } from "@/lib/hats";
 import {
   CRIT_EXPECTED_DAMAGE_PER_POINT,
@@ -22,7 +23,7 @@ export function HatMethodology() {
   return (
     <div className="space-y-5">
       <section aria-label="Stat guide summaries" className="space-y-3">
-        <h2 className="ui-text text-center text-2xl">Stat Explanations</h2>
+        <h2 className="ui-text text-center text-2xl">{capitalizeLongWords("Stat Explanations")}</h2>
         <p className="ui-text text-center text-lg">Choose a stat to read its detailed explanation.</p>
         <div className="grid gap-5 md:grid-cols-2">
           {STAT_ORDER.map((stat) => (
@@ -40,11 +41,11 @@ export function HatMethodology() {
 
       <div className="pt-2">
         <div aria-hidden="true" className="h-px w-full bg-white/80" />
-        <h2 className="ui-text mt-2 text-center text-2xl">Methodology</h2>
+        <h2 className="ui-text mt-2 text-center text-2xl">{capitalizeLongWords("Methodology")}</h2>
       </div>
 
       <section aria-labelledby="hat-score-method-heading" className="space-y-3">
-        <h2 id="hat-score-method-heading" className="ui-text text-center text-2xl">How Hat Score is calculated</h2>
+        <h2 id="hat-score-method-heading" className="ui-text text-center text-2xl">{capitalizeLongWords("How Hat Score is calculated")}</h2>
         <p className="ui-text mx-auto max-w-3xl text-sm">
           Add the stat values contributed by the hat. For Health, Armor, Critical Hit, and Speed, the reference is the average positive hat bonus for that stat in the selected game. Elemental Power uses the selected matching-zone usage.
         </p>
@@ -66,7 +67,7 @@ export function HatMethodology() {
       </section>
 
       <section aria-labelledby="stat-values-heading" className="space-y-3">
-        <h2 id="stat-values-heading" className="ui-text text-center text-2xl">Stat values</h2>
+        <h2 id="stat-values-heading" className="ui-text text-center text-2xl">{capitalizeLongWords("Stat values")}</h2>
         <p className="ui-text mx-auto max-w-3xl text-sm">
           Each cell shows the score contribution from one raw point of that stat, calculated using that game&apos;s averages. Armor is shown at Normal difficulty; Elemental Power uses the solo matching-zone estimate.
         </p>

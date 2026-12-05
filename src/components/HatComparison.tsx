@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { GAMES, STAT_LABEL, type Game, type Hat } from "@/lib/hats";
+import { GAMES, STAT_LABEL, type Hat } from "@/lib/hats";
 import { ElementalUsageControl } from "@/components/ElementalUsageControl";
+import { capitalizeLongWords } from "@/lib/headingText";
 import {
   DIFFICULTY_OPTIONS,
   elementalUsageMinimum,
@@ -52,6 +53,7 @@ function HatSearchPicker({ value, label, onSelect }: { value: string; label: str
         id={`compare-search-${label}`}
         className="global-site-search-input ui-text"
         type="search"
+        autoComplete="off"
         role="combobox"
         aria-expanded={focused && suggestions.length > 0}
         aria-controls={`compare-suggestions-${label}`}
@@ -113,14 +115,10 @@ function ComparisonTable({ entries }: { entries: [ComparisonEntry, ComparisonEnt
   );
 }
 
-function firstDifferentHat(game: Game, firstName: string) {
-  return game.hats.find((hat) => hat.name !== firstName)?.name ?? firstName;
-}
-
 export function HatComparison() {
   const [gameId, setGameId] = useState(GAMES[0]!.id);
   const game = GAMES.find((entry) => entry.id === gameId) ?? GAMES[0]!;
-  const [hatNames, setHatNames] = useState([game.hats[0]!.name, firstDifferentHat(game, game.hats[0]!.name)]);
+  const [hatNames, setHatNames] = useState(["", ""]);
   const [difficulty, setDifficulty] = useState<HatDifficulty>(game.id === "ssa" ? "default" : "medium");
   const [elementalUsage, setElementalUsage] = useState(elementalUsageMinimum(game.id));
   const difficultyOptions = DIFFICULTY_OPTIONS[game.id] ?? DIFFICULTY_OPTIONS.ssa!;
@@ -143,7 +141,7 @@ export function HatComparison() {
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 pb-12 pt-4">
       <header className="space-y-2 text-center">
-        <h1 className="ui-text text-3xl">Compare hats</h1>
+        <h1 className="ui-text text-3xl">{capitalizeLongWords("Compare hats")}</h1>
         <p className="ui-text">Compare two hats using the same game and scoring conditions.</p>
       </header>
 
@@ -179,15 +177,13 @@ export function HatComparison() {
 
       <section className="compare-hat-row" aria-label="Compared hats">
         {scores.map((entry, index) => entry && (
-          <article key={`${entry.hat.name}:${index}`} style={{ gridColumn: index === 0 ? "1" : "3" }} className="skystone-card stats-card compare-hat-card">
-            <span className="slot-icon">
-              {entry.hat.image && <img src={entry.hat.image} alt="" className="h-16 w-16 object-contain" />}
-            </span>
-            <div className="w-full flex-1 px-5 py-4">
-              <span className="ui-text text-sm">Hat {index + 1}</span>
-              <h2 className="ui-text text-xl">{entry.hat.name}</h2>
+          <div key={`${entry.hat.name}:${index}`} style={{ gridColumn: index === 0 ? "1" : "3" }} className="compare-hat-column">
+            <div className="compare-hat-art">
+              {entry.hat.image
+                ? <img src={entry.hat.image} alt={entry.hat.name} />
+                : <span className="ui-text skystone-art-missing">?</span>}
             </div>
-          </article>
+          </div>
         ))}
       </section>
       {scores[0] && scores[1] && <ComparisonTable entries={[scores[0], scores[1]]} />}

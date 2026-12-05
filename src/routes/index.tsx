@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowDownWideNarrow, BarChart3, BookOpen, MapPin, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import title from "@/assets/stats-and-hats-title.png";
 import { getMostViewedHats } from "@/lib/hatViews";
+import { capitalizeLongWords } from "@/lib/headingText";
 
 const hatSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const FEATURES: Array<{ icon: LucideIcon; title: string; description: string }> = [
@@ -48,19 +49,9 @@ function HomePage() {
           </Link>
         </div>
 
-        <section className="grid gap-5" aria-label="Feedback">
-          <article className="skystone-card methodology-card home-info-card">
-            <div className="w-full px-5 py-5">
-              <h2 className="ui-text text-xl">Send feedback</h2>
-              <p className="ui-text mt-2">Found an error or have an idea? Share it with the project.</p>
-              <a href="https://github.com/MrBrainFat/skylanders-hat-guide/issues/new?labels=feedback&title=Website%20feedback" target="_blank" rel="noreferrer" className="site-button ui-text mt-4 flex w-full items-center justify-center rounded-lg px-4 text-center">Submit feedback</a>
-            </div>
-          </article>
-        </section>
-
         <section className="space-y-5" aria-labelledby="features-heading">
           <header className="text-center">
-            <h2 id="features-heading" className="ui-text text-2xl">Features</h2>
+            <h2 id="features-heading" className="ui-text text-2xl">{capitalizeLongWords("Features")}</h2>
             <p className="ui-text mx-auto mt-2 max-w-3xl text-sm">Explore hats and stats with tools for comparing bonuses, scores, and game conditions.</p>
           </header>
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -68,7 +59,7 @@ function HomePage() {
               <article key={featureTitle} className="skystone-card methodology-card items-start">
                 <div className="w-full px-5 py-5">
                   <Icon aria-hidden="true" className="h-7 w-7" />
-                  <h3 className="ui-text mt-2 text-lg">{featureTitle}</h3>
+                  <h3 className="ui-text mt-2 text-lg">{capitalizeLongWords(featureTitle)}</h3>
                   <p className="ui-text mt-1 text-sm">{description}</p>
                 </div>
               </article>
@@ -78,12 +69,12 @@ function HomePage() {
 
         <section className="space-y-4" aria-labelledby="most-viewed-heading">
           <div className="text-center">
-            <h2 id="most-viewed-heading" className="ui-text text-2xl">Most viewed hats</h2>
+            <h2 id="most-viewed-heading" className="ui-text text-2xl">{capitalizeLongWords("Most viewed hats")}</h2>
           </div>
           {mostViewed.length ? (
             <div className="grid gap-4 md:grid-cols-2">
               {mostViewed.map(({ game, hat }) => (
-                <Link key={hat.name.toLowerCase().replace(/[^a-z0-9]/g, "")} to="/hats/$gameId/$hatSlug" params={{ gameId: game.id, hatSlug: hatSlug(hat.name) }} className="skystone-card hat-card" aria-label={`Details for ${hat.name}`}>
+                <Link key={hat.name.toLowerCase().replace(/[^a-z0-9]/g, "")} to="/hats/$gameId/$hatSlug" params={{ gameId: game.id, hatSlug: hatSlug(hat.name) }} search={{ returnToHome: true }} className="skystone-card hat-card" aria-label={`Details for ${hat.name}`}>
                   <span className="slot-icon">{hat.image && <img src={hat.image} alt="" className="h-14 w-14 object-contain" />}</span>
                   <span className="ui-text flex-1 px-4 py-3"><span className="block text-lg">{hat.name}</span></span>
                 </Link>
@@ -92,8 +83,8 @@ function HomePage() {
           ) : null}
         </section>
 
-        <p className="ui-text mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/30 px-1 pt-3 text-xs opacity-80">
-          This website was 100% vibe-coded by MrBrainFat as a fan project. Hat scores are an original comparison method, not an official in-game rating.
+        <p className="ui-text mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/30 px-1 pt-3 text-center text-xs opacity-80">
+          This website was 100% vibe-coded by MrBrainFat as a fan project and is not affiliated with Activision. Hat scores are an original comparison method, not an official in-game rating.
         </p>
       </main>
     </div>
