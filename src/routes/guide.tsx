@@ -177,7 +177,10 @@ function Index() {
             const aValue = hatCategoryScores.get(a.hat.name)?.[activeSortStat] ?? 0;
             const bValue = hatCategoryScores.get(b.hat.name)?.[activeSortStat] ?? 0;
             const difference = sortDirection === "desc" ? bValue - aValue : aValue - bValue;
-            return difference || a.index - b.index;
+            if (Math.abs(difference) > 1e-9) return difference;
+
+            const scoreDifference = (hatScores.get(b.hat.name) ?? 0) - (hatScores.get(a.hat.name) ?? 0);
+            return scoreDifference || a.index - b.index;
           }
 
           const aValue = a.hat.stats[activeSortStat];
