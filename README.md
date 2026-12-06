@@ -40,9 +40,9 @@ Vite prints the local URL in the terminal.
 
 ## Deployment
 
-The `Deploy to GitHub Pages` workflow builds the static site and deploys it when changes are pushed to `main`. Enable GitHub Pages for the repository with **Build and deployment → Source: GitHub Actions**. The build includes generated hat detail pages.
+The `Deploy to GitHub Pages` workflow builds the static site and deploys it when changes are pushed to `main`. Enable GitHub Pages for the repository with **Build and deployment → Source: GitHub Actions**. The build includes generated hat detail pages and publishes the custom-domain `CNAME` file from `public/CNAME`.
 
-For a custom domain, configure its DNS with your domain provider and add the domain in the repository's **Settings → Pages** after the first deployment.
+The production build uses the site root for asset and route URLs. The configured hostname is `skylandersstatsandhats.mrbrainfat.org`; its DNS CNAME should point to `mrbrainfat.github.io`. Keep `public/CNAME` in sync if the hostname changes.
 
 ## Project stack
 
