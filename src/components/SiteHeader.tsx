@@ -41,7 +41,6 @@ for (const game of GAMES) {
 const HAT_SEARCH_ITEMS = [...hatSearchItemsByName.values()];
 
 const SITE_SEARCH_ITEMS = [
-  ...SECTIONS.map((section) => ({ type: "section" as const, label: section.title, searchText: section.title, sectionId: section.id, image: `/images/runes/${section.rune.toLowerCase()}.png?v=2` })),
   ...STAT_ORDER.map((stat) => ({ type: "stat" as const, label: STAT_LABEL[stat], searchText: STAT_LABEL[stat], statId: stat })),
   ...HAT_SEARCH_ITEMS,
 ];
@@ -78,8 +77,7 @@ function SiteSearch() {
     setFocused(false);
     setQuery("");
     setShowAllSuggestions(false);
-    if (result.type === "section") void navigate({ to: "/guide", search: { game: result.sectionId } });
-    else if (result.type === "stat") void navigate({ to: "/stats/$statId", params: { statId: result.statId } });
+    if (result.type === "stat") void navigate({ to: "/stats/$statId", params: { statId: result.statId } });
     else void navigate({ to: "/hats/$gameId/$hatSlug", params: { gameId: result.gameId, hatSlug: result.hatSlug } });
   }
 
