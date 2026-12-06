@@ -1,8 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { ArrowDownWideNarrow, BarChart3, BookOpen, MapPin, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import title from "@/assets/stats-and-hats-title.png";
+import { getMostViewedHats } from "@/lib/hatViews";
+import { assetUrl } from "@/lib/assets";
 import { capitalizeLongWords } from "@/lib/headingText";
 
+const hatSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const FEATURES: Array<{ icon: LucideIcon; title: string; description: string }> = [
   { icon: BarChart3, title: "Compare hat scores", description: "See how much each hat contributes using the selected game's average stat values." },
   { icon: SlidersHorizontal, title: "Adjust your conditions", description: "Set difficulty and matching elemental zone usage to reflect how you play." },
@@ -27,6 +31,9 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
+  const [mostViewed, setMostViewed] = useState<ReturnType<typeof getMostViewedHats>>([]);
+  useEffect(() => setMostViewed(getMostViewedHats()), []);
+
   return (
     <div className="sky-bg min-h-screen pb-16">
       <main className="mx-auto max-w-5xl space-y-5 px-4 pt-5">
@@ -59,6 +66,22 @@ function HomePage() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section className="space-y-4" aria-labelledby="most-viewed-heading">
+          <div className="text-center">
+            <h2 id="most-viewed-heading" className="ui-text text-2xl">{capitalizeLongWords("Most viewed hats")}</h2>
+          </div>
+          {mostViewed.length ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {mostViewed.map(({ game, hat }) => (
+                <Link key={hat.name.toLowerCase().replace(/[^a-z0-9]/g, "")} to="/hats/$gameId/$hatSlug" params={{ gameId: game.id, hatSlug: hatSlug(hat.name) }} search={{ returnToHome: true }} className="skystone-card hat-card" aria-label={`Details for ${hat.name}`}>
+                  <span className="slot-icon">{hat.image && <img src={assetUrl(hat.image)} alt="" className="h-14 w-14 object-contain" />}</span>
+                  <span className="ui-text flex-1 px-4 py-3"><span className="block text-lg">{hat.name}</span></span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
         </section>
 
         <p className="ui-text mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/30 px-1 pt-3 text-center text-xs opacity-80">

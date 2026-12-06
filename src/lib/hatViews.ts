@@ -1,6 +1,6 @@
 import { GAMES, type Game, type Hat } from "@/lib/hats";
 
-const STORAGE_KEY = "skylanders-hat-page-views-v2";
+const STORAGE_KEY = "skylanders-hat-page-views-v3";
 
 export function hatViewKey(gameId: string, name: string) {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
