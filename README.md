@@ -1,24 +1,49 @@
-# Skylanders Hat Guide
+# Skylanders Stats & Hats
 
-Build a Skylanders stats page with the home page explaining what all the stats do. Make the UI of the website in the aesthetic of Skylanders and make tabs for all the games with all the hats you can have in them and their stats
+A fan-made guide for browsing Skylanders hats, their bonuses and locations, and comparing their stats across games. The site includes game-specific hat lists, global search, hat details, a hat comparison view, and a methodology guide explaining the scoring model.
 
-This project was built with [Lovable](https://lovable.dev).
+This is an independent fan project and is not affiliated with, endorsed by, or sponsored by Activision or the Skylanders creators. Skylanders names and related intellectual property belong to their respective owners. Hat scores are this site's comparison estimates, not official in-game ratings.
 
-## Build with Lovable
+## Run locally
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a9eab996-19df-4d1f-b0fa-0564daa072cb).
+### Requirements
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Node.js 22 or later
+- pnpm 9
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Clone the repository, enable Corepack if available with your Node.js installation, and install the locked dependencies:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/MrBrainFat/skylanders-hat-guide.git
+cd skylanders-hat-guide
+corepack enable
+pnpm install --frozen-lockfile
 ```
+
+Start the development server:
+
+```sh
+pnpm dev
+```
+
+Vite prints the local URL in the terminal.
+
+## Available commands
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server. |
+| `pnpm build` | Create the production build. |
+| `pnpm preview` | Preview the production build locally. |
+| `pnpm lint` | Run ESLint. |
+| `pnpm test` | Run the Vitest test suite. |
+
+## Deployment
+
+The `Deploy to GitHub Pages` workflow builds the static site and deploys it when changes are pushed to `main`. Enable GitHub Pages for the repository with **Build and deployment → Source: GitHub Actions**. The build includes generated hat detail pages.
+
+For a custom domain, configure its DNS with your domain provider and add the domain in the repository's **Settings → Pages** after the first deployment.
+
+## Project stack
+
+The site uses React, TypeScript, TanStack Start, Vite, and Tailwind CSS. Hat and game data are maintained in the project source.
