@@ -5,6 +5,7 @@ import { GAMES, STAT_LABEL } from "@/lib/hats";
 import { STAT_ORDER } from "@/lib/stats";
 import { StatIcon } from "@/components/StatIcon";
 import { normalizeHatName } from "@/lib/hatScoring";
+import { assetUrl } from "@/lib/assets";
 
 const SECTIONS = [
   { id: "methodology", title: "Methodology", rune: "M" },
@@ -111,7 +112,7 @@ function SiteSearch() {
       />
       {focused && suggestions.length > 0 && <div className="global-site-search-results" style={position} role="listbox" aria-label="Search suggestions">
         {suggestions.map((item) => <button key={`${item.type}:${item.label}`} type="button" role="option" className="global-site-search-result" onMouseDown={(event) => event.preventDefault()} onClick={() => openResult(item)}>
-          {item.type === "stat" ? <span className="global-site-search-stat"><StatIcon stat={item.statId} className="h-6 w-6" /></span> : <img className="global-site-search-result-image" src={item.image ?? undefined} alt="" />}
+          {item.type === "stat" ? <span className="global-site-search-stat"><StatIcon stat={item.statId} className="h-6 w-6" /></span> : <img className="global-site-search-result-image" src={item.image ? assetUrl(item.image) : undefined} alt="" />}
           <span className="global-site-search-result-text">{item.label}</span>
         </button>)}
         {matchingSuggestions.length > 3 && <button type="button" className="global-site-search-view-more ui-text" onMouseDown={(event) => event.preventDefault()} onClick={() => setShowAllSuggestions((current) => !current)}>{showAllSuggestions ? "View Less" : "View More"}</button>}
@@ -137,7 +138,7 @@ export function SiteHeader() {
   return (
     <header className="site-header flex w-full items-center justify-center gap-3 px-4 pt-4 pb-3">
       <Link to="/" className="site-brand ui-text inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5">
-        <img src="/favicon.png?v=2" alt="" className="h-10 w-10 object-contain" />
+        <img src={assetUrl("/favicon.png?v=2")} alt="" className="h-10 w-10 object-contain" />
         <span>Skylanders Stats &amp; Hats</span>
       </Link>
       <SiteSearch />
@@ -149,7 +150,7 @@ export function SiteHeader() {
             search={{ game: section.id }}
             className={`site-button ui-text relative inline-flex w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 ${section.id === "methodology" ? "methodology-tab" : "game-tab"} ${activeSection === section.id ? "is-selected" : ""}`}
           >
-            <img src={`/images/runes/${section.rune.toLowerCase()}.png?v=2`} alt="" className={`site-rune site-rune-${section.rune.toLowerCase()} h-6 w-6 shrink-0 object-contain`} />
+            <img src={assetUrl(`/images/runes/${section.rune.toLowerCase()}.png?v=2`)} alt="" className={`site-rune site-rune-${section.rune.toLowerCase()} h-6 w-6 shrink-0 object-contain`} />
             <span className="whitespace-nowrap text-center text-base leading-7">{section.title}</span>
           </Link>
         ))}

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
+import { assetUrl } from "@/lib/assets";
 import { STAT_ORDER } from "@/lib/stats";
 import { StatIcon } from "@/components/StatIcon";
 import { ElementalUsageControl } from "@/components/ElementalUsageControl";
@@ -315,7 +316,7 @@ function Index() {
                       >
                       <span className="slot-icon">
                         {hat.image ? (
-                          <img src={hat.image} alt={hat.name} loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 object-contain" />
+                          <img src={assetUrl(hat.image)} alt={hat.name} loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 object-contain" />
                         ) : (
                           <span aria-label={`${hat.name} image unavailable`} className="ui-text skystone-art-missing flex h-16 w-16 items-center justify-center text-3xl">?</span>
                         )}

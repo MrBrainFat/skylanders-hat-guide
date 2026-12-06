@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { GAMES, STAT_LABEL, type Hat } from "@/lib/hats";
+import { assetUrl } from "@/lib/assets";
 import { ElementalUsageControl } from "@/components/ElementalUsageControl";
 import { capitalizeLongWords } from "@/lib/headingText";
 import {
@@ -67,7 +68,7 @@ function HatSearchPicker({ value, label, onSelect }: { value: string; label: str
       />
       {focused && suggestions.length > 0 && <div id={`compare-suggestions-${label}`} className="global-site-search-results" style={position} role="listbox" aria-label={`${label} suggestions`}>
         {suggestions.map((hat) => <button key={hat.name} type="button" role="option" aria-selected={hat.name === value} className="global-site-search-result" onMouseDown={(event) => event.preventDefault()} onClick={() => { onSelect(hat.name); setQuery(""); setFocused(false); setShowAll(false); }}>
-          <img className="global-site-search-result-image" src={hat.image ?? undefined} alt="" />
+          <img className="global-site-search-result-image" src={hat.image ? assetUrl(hat.image) : undefined} alt="" />
           <span className="global-site-search-result-text">{hat.name}</span>
         </button>)}
         {matches.length > 3 && <button type="button" className="global-site-search-view-more ui-text" onMouseDown={(event) => event.preventDefault()} onClick={() => setShowAll((current) => !current)}>{showAll ? "View Less" : "View More"}</button>}
@@ -180,7 +181,7 @@ export function HatComparison() {
           <div key={`${entry.hat.name}:${index}`} style={{ gridColumn: index === 0 ? "1" : "3" }} className="compare-hat-column">
             <div className="compare-hat-art">
               {entry.hat.image
-                ? <img src={entry.hat.image} alt={entry.hat.name} />
+                ? <img src={assetUrl(entry.hat.image)} alt={entry.hat.name} />
                 : <span className="ui-text skystone-art-missing">?</span>}
             </div>
           </div>

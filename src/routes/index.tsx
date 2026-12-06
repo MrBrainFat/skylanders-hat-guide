@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowDownWideNarrow, BarChart3, BookOpen, MapPin, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import title from "@/assets/stats-and-hats-title.png";
 import { getMostViewedHats } from "@/lib/hatViews";
+import { assetUrl } from "@/lib/assets";
 import { capitalizeLongWords } from "@/lib/headingText";
 
 const hatSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -75,7 +76,7 @@ function HomePage() {
             <div className="grid gap-4 md:grid-cols-2">
               {mostViewed.map(({ game, hat }) => (
                 <Link key={hat.name.toLowerCase().replace(/[^a-z0-9]/g, "")} to="/hats/$gameId/$hatSlug" params={{ gameId: game.id, hatSlug: hatSlug(hat.name) }} search={{ returnToHome: true }} className="skystone-card hat-card" aria-label={`Details for ${hat.name}`}>
-                  <span className="slot-icon">{hat.image && <img src={hat.image} alt="" className="h-14 w-14 object-contain" />}</span>
+                  <span className="slot-icon">{hat.image && <img src={assetUrl(hat.image)} alt="" className="h-14 w-14 object-contain" />}</span>
                   <span className="ui-text flex-1 px-4 py-3"><span className="block text-lg">{hat.name}</span></span>
                 </Link>
               ))}

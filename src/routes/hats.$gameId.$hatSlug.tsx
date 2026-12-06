@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { StatIcon } from "@/components/StatIcon";
 import { HatScorePanel } from "@/components/HatScorePanel";
 import { GAMES, STAT_LABEL, type Stat } from "@/lib/hats";
+import { assetUrl } from "@/lib/assets";
 import type { HatDifficulty } from "@/lib/hatScoring";
 import { recordHatView } from "@/lib/hatViews";
 import { capitalizeLongWords } from "@/lib/headingText";
@@ -250,7 +251,7 @@ function HatDetail() {
           <article className="skystone-card stats-card items-start">
             <span className="slot-icon">
               {hat.image ? (
-                <img src={hat.image} alt={hat.name} className="h-20 w-20 object-contain" />
+                <img src={assetUrl(hat.image)} alt={hat.name} className="h-20 w-20 object-contain" />
               ) : (
                 <span aria-label={`${hat.name} image unavailable`} className="ui-text skystone-art-missing flex h-20 w-20 items-center justify-center text-3xl">?</span>
               )}
