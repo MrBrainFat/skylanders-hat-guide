@@ -103,7 +103,7 @@ function SiteSearch() {
         aria-label="Search hats, games, and stats"
         placeholder="Search the site"
         value={query}
-        onChange={(event) => { setQuery(event.target.value); setShowAllSuggestions(false); }}
+        onChange={(event) => { setQuery(event.target.value); setShowAllSuggestions(false); setFocused(true); }}
         onFocus={() => { setFocused(true); updateDropdownPosition(); }}
         onBlur={() => setFocused(false)}
         className="global-site-search-input ui-text"
@@ -120,6 +120,7 @@ function SiteSearch() {
 }
 
 export function SiteHeader() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const activeSection = useRouterState({
     select: (state) => {
       const pathname = state.location.pathname;
@@ -133,19 +134,41 @@ export function SiteHeader() {
     },
   });
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
+
   return (
     <header className="site-header flex w-full items-center justify-center gap-3 px-4 pt-4 pb-3">
-      <Link to="/" className="site-brand ui-text inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5">
-        <img src={assetUrl("/favicon.png?v=2")} alt="" className="h-10 w-10 object-contain" />
-        <span>Skylanders Stats &amp; Hats</span>
-      </Link>
-      <SiteSearch />
-      <nav aria-label="Main sections" className="flex shrink-0 flex-nowrap items-center justify-start gap-2">
+      <div className="mobile-header-controls">
+        <Link to="/" aria-label="Skylanders Stats & Hats home" className="site-brand ui-text inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5">
+          <img src={assetUrl("/favicon.png?v=2")} alt="" className="h-10 w-10 object-contain" />
+          <span className="site-brand-title">Skylanders Stats &amp; Hats</span>
+        </Link>
+        <SiteSearch />
+        <button
+          type="button"
+          className={`mobile-menu-toggle site-button ui-text rounded-lg ${mobileMenuOpen ? "is-open" : ""}`}
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="site-main-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          <span className="mobile-menu-icon" aria-hidden="true"><span /><span /><span /></span>
+        </button>
+      </div>
+      <nav id="site-main-navigation" aria-label="Main sections" className={`mobile-nav flex shrink-0 flex-nowrap items-center justify-start gap-2 ${mobileMenuOpen ? "is-open" : ""}`}>
         {SECTIONS.map((section) => (
           <Link
             key={section.id}
             to="/guide"
             search={{ game: section.id }}
+            onClick={() => setMobileMenuOpen(false)}
             className={`site-button ui-text relative inline-flex w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 ${section.id === "methodology" ? "methodology-tab" : "game-tab"} ${activeSection === section.id ? "is-selected" : ""}`}
           >
             <img src={assetUrl(`/images/runes/${section.rune.toLowerCase()}.png?v=2`)} alt="" className={`site-rune site-rune-${section.rune.toLowerCase()} h-6 w-6 shrink-0 object-contain`} />
@@ -155,6 +178,7 @@ export function SiteHeader() {
         <Link
           to="/guide"
           search={{ game: "compare" }}
+          onClick={() => setMobileMenuOpen(false)}
           className={`site-button ui-text inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 ${activeSection === "compare" ? "is-selected" : ""}`}
         >
           <ArrowLeftRight aria-hidden="true" className="h-5 w-5" />
