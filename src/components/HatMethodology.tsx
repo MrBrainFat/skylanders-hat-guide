@@ -64,6 +64,9 @@ export function HatMethodology() {
         <p className="ui-text mx-auto max-w-3xl text-sm">
           Armor is multiplied by difficulty because preventing damage is more valuable when enemies hit harder. The difficulty multipliers are scoring weights, not verified in-game damage ratios. Critical Hit adds {CRIT_EXPECTED_DAMAGE_PER_POINT * 100}% expected damage per point. Grades: {HAT_TIER_THRESHOLDS.map(({ tier, minimum }) => `${tier} ≥ ${minimum}`).join(" · ")}.
         </p>
+        <p className="ui-text mx-auto max-w-3xl text-sm">
+          Elemental Power has a {ELEMENTAL_POWER_SCORE_WEIGHT}× weight because its damage bonus can be especially strong while you are in a matching Elemental Zone; the matching-zone usage fraction accounts for how often that condition applies. Speed works in the opposite direction: its benefit is less directly tied to combat damage, so its score contribution is reduced to {SPEED_SCORE_WEIGHT}×.
+        </p>
       </section>
 
       <section aria-labelledby="stat-values-heading" className="space-y-3">

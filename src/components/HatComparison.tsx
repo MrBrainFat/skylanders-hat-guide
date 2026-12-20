@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { GAMES, STAT_LABEL, type Hat } from "@/lib/hats";
 import { assetUrl } from "@/lib/assets";
@@ -20,13 +20,18 @@ const STAT_GROUPS = [
 
 const ALL_HATS = [...new Map(GAMES.flatMap((game) => game.hats.map((hat) => [normalizeHatName(hat.name), hat] as const))).values()];
 
-function HatSearchPicker({ value, label, onSelect }: { value: string; label: string; onSelect: (name: string) => void }) {
+function HatSearchPicker({ value, label, hats, onSelect }: {
+  value: string;
+  label: string;
+  hats: Hat[];
+  onSelect: (name: string) => void;
+}) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [position, setPosition] = useState({ left: 0, top: 0, width: 0 });
   const inputRef = useRef<HTMLInputElement>(null);
-  const matches = query.trim() ? ALL_HATS.filter((hat) => hat.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : [];
+  const matches = query.trim() ? hats.filter((hat) => hat.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : [];
   const suggestions = showAll ? matches : matches.slice(0, 3);
 
   function updateDropdownPosition() {
@@ -45,8 +50,17 @@ function HatSearchPicker({ value, label, onSelect }: { value: string; label: str
     };
   }, [focused]);
 
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!matches[0]) return;
+    onSelect(matches[0].name);
+    setQuery("");
+    setFocused(false);
+    setShowAll(false);
+  }
+
   return (
-    <div className="relative flex w-full flex-col gap-1">
+    <form role="search" className="relative flex w-full flex-col gap-1" onSubmit={submitSearch}>
       <label className="ui-text text-sm" htmlFor={`compare-search-${label}`}>{label}</label>
       <Search aria-hidden="true" className="pointer-events-none absolute bottom-4 left-3 h-4 w-4 text-white/85" />
       <input
@@ -62,7 +76,7 @@ function HatSearchPicker({ value, label, onSelect }: { value: string; label: str
         placeholder="Search hats"
         value={focused ? query : value}
         style={{ height: "3rem" }}
-        onFocus={() => { setQuery(""); setFocused(true); updateDropdownPosition(); }}
+        onFocus={() => { setFocused(true); setQuery(""); updateDropdownPosition(); }}
         onChange={(event) => { setQuery(event.target.value); setShowAll(false); }}
         onBlur={() => { setFocused(false); setQuery(""); setShowAll(false); }}
       />
@@ -73,7 +87,7 @@ function HatSearchPicker({ value, label, onSelect }: { value: string; label: str
         </button>)}
         {matches.length > 3 && <button type="button" className="global-site-search-view-more ui-text" onMouseDown={(event) => event.preventDefault()} onClick={() => setShowAll((current) => !current)}>{showAll ? "View Less" : "View More"}</button>}
       </div>}
-    </div>
+    </form>
   );
 }
 
@@ -81,7 +95,7 @@ type ComparisonEntry = { hat: Hat; result: ReturnType<typeof scoreHat> | null };
 
 function ComparisonTable({ entries }: { entries: [ComparisonEntry, ComparisonEntry] }) {
   const [first, second] = entries;
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({ Survivability: true, Damage: true });
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({ Survivability: false, Damage: false });
   const tierValue = (tier: string | undefined) => tier ? ({ S: 5, A: 4, B: 3, C: 2, D: 1 } as Record<string, number>)[tier] ?? 0 : null;
   const statValue = (entry: ComparisonEntry, stat: (typeof STAT_GROUPS)[number]["stats"][number]) => entry.result ? entry.result.contributions[stat] ?? 0 : null;
   const sumStats = (entry: ComparisonEntry, stats: readonly ((typeof STAT_GROUPS)[number]["stats"][number])[]) => entry.result ? stats.reduce((sum, stat) => sum + (entry.result!.contributions[stat] ?? 0), 0) : null;
@@ -141,12 +155,13 @@ export function HatComparison() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 pb-12 pt-4">
-      <header className="space-y-2 text-center">
+      <header className="compare-page-heading space-y-2 text-center">
         <h1 className="ui-text text-3xl">{capitalizeLongWords("Compare hats")}</h1>
         <p className="ui-text">Compare two hats using the same game and scoring conditions.</p>
+        <p className="ui-text compare-collection-note">Choose from {game.hats.length} hats available in {game.title}.</p>
       </header>
 
-      <section className="skystone-card methodology-card" aria-label="Comparison settings">
+      <section className="skystone-card methodology-card compare-settings-card" aria-label="Comparison settings">
         <div className="grid w-full gap-4 p-5 md:grid-cols-2">
           <label className="ui-text flex flex-col gap-1 text-sm">
             <span>Game</span>
@@ -171,22 +186,28 @@ export function HatComparison() {
             />
           </div>
           {hatNames.map((name, index) => (
-            <HatSearchPicker key={`hat-search-${index}`} value={name} label={`Hat ${index + 1}`} onSelect={(nextName) => setHatNames((current) => current.map((entry, itemIndex) => itemIndex === index ? nextName : entry))} />
+            <HatSearchPicker key={`hat-search-${index}`} value={name} label={`Hat ${index + 1}`} hats={game.hats} onSelect={(nextName) => setHatNames((current) => current.map((entry, itemIndex) => itemIndex === index ? nextName : entry))} />
           ))}
         </div>
       </section>
 
       <section className="compare-hat-row" aria-label="Compared hats">
-        {scores.map((entry, index) => entry && (
-          <div key={`${entry.hat.name}:${index}`} style={{ gridColumn: index === 0 ? "1" : "3" }} className="compare-hat-column">
-            <div className="compare-hat-art">
-              {entry.hat.image
-                ? <img src={assetUrl(entry.hat.image)} alt={entry.hat.name} />
-                : <span className="ui-text skystone-art-missing">?</span>}
+        {hatNames.map((_, index) => {
+          const entry = scores[index];
+          return (
+            <div key={`compare-art-${index}`} style={{ gridColumn: index === 0 ? "1" : "3" }} className="compare-hat-column">
+              <div className={`compare-hat-art ${entry ? "has-hat" : "is-empty"}`}>
+                {entry?.hat.image
+                  ? <img key={entry.hat.name} src={assetUrl(entry.hat.image)} alt={entry.hat.name} />
+                  : entry
+                    ? <span className="ui-text skystone-art-missing">?</span>
+                    : <div className="compare-empty-state"><Search aria-hidden="true" /><span className="ui-text">Choose Hat {index + 1}</span><small className="ui-text">Search above to add a hat</small></div>}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </section>
+      {!(scores[0] && scores[1]) && <p className="ui-text compare-hint" role="status">{scores[0] || scores[1] ? "Choose one more hat to see the comparison." : "Choose two hats to see their scores side by side."}</p>}
       {scores[0] && scores[1] && <ComparisonTable entries={[scores[0], scores[1]]} />}
     </main>
   );
