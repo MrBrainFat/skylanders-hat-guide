@@ -233,7 +233,7 @@ function Index() {
           </button>
         </div>}
 
-        <section className="mt-5 space-y-5">
+        <section className="game-guide-page mt-5 space-y-5">
           {tab === "methodology" && <HatMethodology />}
 
           {game && (

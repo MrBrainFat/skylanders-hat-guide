@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { GAMES, STAT_LABEL, type Hat } from "@/lib/hats";
 import { assetUrl } from "@/lib/assets";
@@ -29,26 +29,8 @@ function HatSearchPicker({ value, label, hats, onSelect }: {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const [position, setPosition] = useState({ left: 0, top: 0, width: 0 });
-  const inputRef = useRef<HTMLInputElement>(null);
-  const matches = query.trim() ? hats.filter((hat) => hat.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : [];
+  const matches = query.trim() ? hats.filter((hat) => hat.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : hats;
   const suggestions = showAll ? matches : matches.slice(0, 3);
-
-  function updateDropdownPosition() {
-    const rect = inputRef.current?.getBoundingClientRect();
-    if (rect) setPosition({ left: rect.left, top: rect.bottom + 6, width: rect.width });
-  }
-
-  useEffect(() => {
-    if (!focused) return;
-    updateDropdownPosition();
-    window.addEventListener("resize", updateDropdownPosition);
-    window.addEventListener("scroll", updateDropdownPosition, true);
-    return () => {
-      window.removeEventListener("resize", updateDropdownPosition);
-      window.removeEventListener("scroll", updateDropdownPosition, true);
-    };
-  }, [focused]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,7 +46,6 @@ function HatSearchPicker({ value, label, hats, onSelect }: {
       <label className="ui-text text-sm" htmlFor={`compare-search-${label}`}>{label}</label>
       <Search aria-hidden="true" className="pointer-events-none absolute bottom-4 left-3 h-4 w-4 text-white/85" />
       <input
-        ref={inputRef}
         id={`compare-search-${label}`}
         className="global-site-search-input ui-text"
         type="search"
@@ -76,11 +57,11 @@ function HatSearchPicker({ value, label, hats, onSelect }: {
         placeholder="Search hats"
         value={focused ? query : value}
         style={{ height: "3rem" }}
-        onFocus={() => { setFocused(true); setQuery(""); updateDropdownPosition(); }}
+        onFocus={() => { setFocused(true); setQuery(""); }}
         onChange={(event) => { setQuery(event.target.value); setShowAll(false); }}
         onBlur={() => { setFocused(false); setQuery(""); setShowAll(false); }}
       />
-      {focused && suggestions.length > 0 && <div id={`compare-suggestions-${label}`} className="global-site-search-results" style={position} role="listbox" aria-label={`${label} suggestions`}>
+      {focused && suggestions.length > 0 && <div id={`compare-suggestions-${label}`} className="global-site-search-results compare-hat-search-results" role="listbox" aria-label={`${label} suggestions`}>
         {suggestions.map((hat) => <button key={hat.name} type="button" role="option" aria-selected={hat.name === value} className="global-site-search-result" onMouseDown={(event) => event.preventDefault()} onClick={() => { onSelect(hat.name); setQuery(""); setFocused(false); setShowAll(false); }}>
           <img className="global-site-search-result-image" src={hat.image ? assetUrl(hat.image) : undefined} alt="" />
           <span className="global-site-search-result-text">{hat.name}</span>

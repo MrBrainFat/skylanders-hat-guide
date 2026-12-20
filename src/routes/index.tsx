@@ -36,7 +36,7 @@ function HomePage() {
 
   return (
     <div className="sky-bg min-h-screen pb-16">
-      <main className="mx-auto max-w-5xl space-y-5 px-4 pt-5">
+      <main className="home-page mx-auto max-w-5xl space-y-5 px-4 pt-5">
         <header className="flex justify-center">
           <img src={title} alt="Skylanders Stats & Hats" className="w-full max-w-md drop-shadow-xl" />
         </header>
@@ -57,7 +57,7 @@ function HomePage() {
           </header>
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title: featureTitle, description }) => (
-              <article key={featureTitle} className="skystone-card methodology-card items-start">
+              <article key={featureTitle} className="skystone-card methodology-card home-feature-card items-start">
                 <div className="w-full px-5 py-5">
                   <Icon aria-hidden="true" className="h-7 w-7" />
                   <h3 className="ui-text mt-2 text-lg">{capitalizeLongWords(featureTitle)}</h3>

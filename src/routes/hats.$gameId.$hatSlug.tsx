@@ -247,8 +247,8 @@ function HatDetail() {
   return (
     <div className="sky-bg min-h-screen pb-16">
       <div className="mx-auto max-w-5xl px-4 pt-4">
-        <main className="mt-5 space-y-5">
-          <article className="skystone-card stats-card items-start">
+        <main className="detail-page-content mt-5 space-y-5">
+          <article className="skystone-card stats-card items-start hat-detail-card">
             <span className="slot-icon">
               {hat.image ? (
                 <img src={assetUrl(hat.image)} alt={hat.name} className="h-20 w-20 object-contain" />
@@ -256,45 +256,52 @@ function HatDetail() {
                 <span aria-label={`${hat.name} image unavailable`} className="ui-text skystone-art-missing flex h-20 w-20 items-center justify-center text-3xl">?</span>
               )}
             </span>
-            <div className="flex-1 px-5 py-4">
-              <p className="ui-text text-sm">{originalGame.title}</p>
-              <h1 className="ui-text text-3xl">{capitalizeLongWords(hat.name)}</h1>
+            <div className="hat-detail-content">
+              <header className="hat-detail-heading">
+                <p className="ui-text text-sm">{originalGame.title}</p>
+                <h1 className="ui-text text-3xl">{capitalizeLongWords(hat.name)}</h1>
+              </header>
 
-              <h2 className="ui-text mt-5 text-xl">{capitalizeLongWords("Where to find it")}</h2>
-              {hatLocations.length > 0 ? (
-                <ul className="ui-text mt-2 flex flex-col gap-1 text-base">
-                  {hatLocations.map(({ game: locationGame, location }) => (
-                    <li key={`${locationGame}|${location}`}><span className="text-gold">{locationGame}:</span> {location}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="ui-text mt-2 text-base">
-                  The exact map location is not recorded yet.
-                </p>
-              )}
+              <div className="hat-detail-grid">
+                <section className="hat-detail-section" aria-labelledby="hat-locations-heading">
+                  <h2 id="hat-locations-heading" className="ui-text text-xl">Where to Find it</h2>
+                  {hatLocations.length > 0 ? (
+                    <ul className="hat-location-list ui-text">
+                      {hatLocations.map(({ game: locationGame, location }) => (
+                        <li key={`${locationGame}|${location}`}><span className="text-gold">{locationGame}:</span> {location}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="ui-text mt-2 text-base">The exact map location is not recorded yet.</p>
+                  )}
+                </section>
 
-              <ul className="mt-2 flex flex-col gap-3">
-                {bonusGroups.map(({ games: versionGameTitles, stats }) => {
-                  const statEntries = Object.entries(stats) as [Stat, number][];
-                  return (
-                    <li key={versionGameTitles.join("-")} className="ui-text text-base">
-                      <p className="mb-1">{versionGameTitles.join(", ")}</p>
-                      {statEntries.length === 0 ? (
-                        <p>No stat bonus recorded.</p>
-                      ) : (
-                        <ul className="flex flex-wrap gap-x-4 gap-y-1">
-                          {statEntries.map(([stat, value]) => (
-                            <li key={stat} className="flex items-center gap-2">
-                              <span className="stat-chip"><StatIcon stat={stat} className="h-5 w-5" /></span>
-                              <span><span className="text-gold">+{value}</span> {STAT_LABEL[stat]}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+                <section className="hat-detail-section" aria-labelledby="hat-bonuses-heading">
+                  <h2 id="hat-bonuses-heading" className="ui-text text-xl">Bonuses by Game</h2>
+                  <div className="hat-bonus-groups">
+                    {bonusGroups.map(({ games: versionGameTitles, stats }) => {
+                      const statEntries = Object.entries(stats) as [Stat, number][];
+                      return (
+                        <div key={versionGameTitles.join("-")} className="hat-bonus-group ui-text">
+                          <p className="hat-bonus-games">{versionGameTitles.join(", ")}</p>
+                          {statEntries.length === 0 ? (
+                            <p className="ui-text text-sm">No stat bonus recorded.</p>
+                          ) : (
+                            <ul className="hat-bonus-stats">
+                              {statEntries.map(([stat, value]) => (
+                                <li key={stat} className="flex items-center gap-2">
+                                  <span className="stat-chip"><StatIcon stat={stat} className="h-5 w-5" /></span>
+                                  <span><span className="text-gold">+{value}</span> {STAT_LABEL[stat]}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
             </div>
           </article>
 

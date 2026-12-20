@@ -36,7 +36,7 @@ function StatDetail() {
   return (
     <div className="sky-bg min-h-screen pb-16">
       <div className="mx-auto max-w-5xl px-4 pt-4">
-        <main className="mt-5 space-y-5">
+        <main className="detail-page-content mt-5 space-y-5">
           <article className="skystone-card stats-card items-start">
             <span className="slot-icon stat-icon">
               <StatIcon stat={statId as Stat} className="h-12 w-12" />

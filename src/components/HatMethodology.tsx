@@ -21,7 +21,7 @@ const sources = [
 
 export function HatMethodology() {
   return (
-    <div className="space-y-5">
+    <div className="hat-methodology-content space-y-5">
       <section aria-label="Stat guide summaries" className="space-y-3">
         <h2 className="ui-text text-center text-2xl">{capitalizeLongWords("Stat Explanations")}</h2>
         <p className="ui-text text-center text-lg">Choose a stat to read its detailed explanation.</p>

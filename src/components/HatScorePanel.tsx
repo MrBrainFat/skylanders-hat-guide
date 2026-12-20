@@ -98,9 +98,7 @@ export function HatScorePanel({ hatName, initialGameId, initialDifficulty, initi
     <section className="skystone-card stats-card hat-score-panel" aria-labelledby="hat-score-heading">
       <div className="hat-score-content">
         <h2 id="hat-score-heading" className="ui-text text-2xl">{capitalizeLongWords("Hat value & tier")}</h2>
-        <p className="ui-text text-sm">
-          Relative score compares each bonus with the average positive bonus on hats in the selected game. Elemental Power and Armor are weighted by their expected damage effect where the game mechanics are documented.
-        </p>
+        <p className="ui-text text-sm">Each bonus is compared with the selected game's average positive hat bonus. Armor and Elemental Power also account for documented damage effects.</p>
 
         <div className="hat-score-controls">
           <label className="ui-text flex flex-col gap-1 text-sm">
@@ -126,7 +124,7 @@ export function HatScorePanel({ hatName, initialGameId, initialDifficulty, initi
               value={settings.elementalUsage}
               minimum={elementalUsageMinimum(game.id)}
               onCommit={commitElementalUsage}
-              caption={`Solo estimate: ${formatElementalUsage(elementalUsageMinimum(game.id))}%. The slider stops at this game's minimum; Always is 100%.`}
+              caption={`Slider range: Solo (${formatElementalUsage(elementalUsageMinimum(game.id))}%) to Always (100%).`}
             />
           </div>
         </div>
@@ -142,7 +140,7 @@ export function HatScorePanel({ hatName, initialGameId, initialDifficulty, initi
             </div>
 
             <div>
-              <h3 className="ui-text mb-2 text-lg">{capitalizeLongWords("What this hat contributes")}</h3>
+              <h3 className="ui-text mb-2 text-lg">Stat Contributions</h3>
               <ul className="hat-score-breakdown">
                 {SCORE_STAT_ORDER.map((stat) => {
                   const value = selectedHat.stats[stat];
